@@ -85,9 +85,9 @@ def make_infographic(lang: str) -> Image.Image:
 
     # ownership strip
     own = (
-        "Initiative of WAAS / DAAB: build an open knowledge base of clear, scientifically accurate ICT explanations."
+        "The initiative belongs to WAAS / DAAB (owner, initiator, organizer). Support is expected from the State Committee for Work with the Diaspora, the Ministry of Science and Education, and ANAS — anticipated, not confirmed."
         if lang == "en"
-        else "DAAB / WAAS təşəbbüsü: çətin İKT mövzularının sadə və elmi cəhətdən düzgün izahından ibarət açıq bilik bazası."
+        else "Təşəbbüs DAAB / WAAS-a məxsusdur (sahib, təşəbbüskar, təşkilatçı). Diasporla İş üzrə Dövlət Komitəsinin, Elm və Təhsil Nazirliyinin və AMEA-nın dəstək verməsi gözlənilir — gözlənilən, təsdiqlənməmiş."
     )
     card(d, (40, 130, W - 40, 210), fill=(232, 241, 248), outline=(180, 205, 220))
     draw_wrapped(d, (60, 150), own, font(22), INK, W - 140)

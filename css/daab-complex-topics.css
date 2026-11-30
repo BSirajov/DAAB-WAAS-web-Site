@@ -129,9 +129,10 @@ html[data-daab-page-id="complex-topics"] .ct-title__flourish--end{
 
 html[data-daab-page-id="complex-topics"] .forum-register-sponsors{
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: minmax(0, 220px);
   gap: clamp(14px, 2.4vw, 28px);
   align-items: start;
+  justify-content: center;
   justify-items: stretch;
   box-sizing: border-box;
   width: auto;
@@ -139,6 +140,20 @@ html[data-daab-page-id="complex-topics"] .forum-register-sponsors{
   margin: 8px 28px 4px;
   padding: 16px 4px 8px;
   border-top: 1px solid rgba(8, 61, 94, 0.10);
+}
+
+html[data-daab-page-id="complex-topics"] .ct-ownership,
+html[data-daab-page-id="complex-topics"] .ct-support{
+  margin: 0 0 12px;
+  color: #002060;
+  font-size: clamp(14px, 1.35vw, 16px);
+  line-height: 1.55;
+}
+
+html[data-daab-page-id="complex-topics"] .ct-support{
+  padding: 10px 12px;
+  border-left: 3px solid rgba(8, 61, 94, 0.28);
+  background: rgba(8, 61, 94, 0.04);
 }
 
 html[data-daab-page-id="complex-topics"] .forum-register-sponsors__item{
@@ -1456,7 +1471,7 @@ html[data-daab-page-id="complex-topics"] .ct-guide-score tfoot td{
   }
 
   html[data-daab-page-id="complex-topics"] .forum-register-sponsors{
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: minmax(0, 180px);
     gap: 18px 16px;
     padding-top: 14px;
   }
