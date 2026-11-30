@@ -6,6 +6,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail-input-safety.php';
+require_once __DIR__ . '/mail-send-once.php';
+require_once __DIR__ . '/mail-csrf-lib.php';
 
 header('Content-Type: text/plain; charset=UTF-8');
 
@@ -14,6 +16,9 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     echo 'error';
     exit;
 }
+
+/* Membership fields plus optional CV/photo uploads from the browser form. */
+daab_mail_guard_request('membership', 16_000_000, 6, 600);
 
 $locale = defined('DAAB_APPLICATION_MAIL_LOCALE') ? DAAB_APPLICATION_MAIL_LOCALE : 'en';
 $isAz = $locale === 'az';
@@ -47,6 +52,8 @@ if ($honeypot !== '') {
     echo 'success';
     exit;
 }
+
+daab_csrf_require('membership', daab_mail_field('csrf_token'), daab_mail_field('captcha_answer'));
 
 $email = daab_mail_field('email');
 if (!daab_input_valid_email($email)) {
@@ -196,6 +203,37 @@ $fields = [
     'page_url' => daab_input_valid_url(daab_mail_field('page_url')) ? daab_mail_field('page_url') : '',
 ];
 
+$requiredCore = [
+    'full_name' => $fullName,
+    'father_name' => $fatherName,
+    'date_of_birth' => $dateOfBirth,
+    'country_of_birth' => $countryOfBirth,
+    'citizenship' => $citizenship,
+    'gender' => $gender,
+    'country' => $fields['country'],
+    'city' => $city,
+    'phone_full' => $phoneFull,
+    'university' => $fields['university'],
+    'field_of_study' => $fieldOfStudy,
+    'degree' => $fields['degree'],
+    'academic_title' => $academicTitle,
+    'current_job' => $currentJob,
+    'contributions' => $fields['contributions'],
+];
+foreach ($requiredCore as $value) {
+    if (trim((string) $value) === '') {
+        daab_input_fail('error:required');
+    }
+}
+$degreeValue = strtolower(trim((string) $fields['degree']));
+if ($degreeValue !== '' && $degreeValue !== 'none' && trim($degreeInstitution) === '') {
+    daab_input_fail('error:required');
+}
+$titleValue = strtolower(trim((string) $academicTitle));
+if ($titleValue !== '' && $titleValue !== 'none' && trim($titleInstitution) === '') {
+    daab_input_fail('error:required');
+}
+
 daab_input_guard($email, [$firstName, $lastName, $fatherName, $fullName], array_values($fields));
 
 $body = ($isAz ? "Yeni üzvlük müraciəti\n\n" : "New membership application\n\n");
@@ -206,7 +244,6 @@ foreach ($labels as $key => $label) {
     }
 }
 
-require_once __DIR__ . '/mail-send-once.php';
 $mailOnceKey = strtolower($email) . "\n" . $fullName . "\nmembership";
 if (!daab_claim_mail_send($mailOnceKey)) {
     echo 'success';

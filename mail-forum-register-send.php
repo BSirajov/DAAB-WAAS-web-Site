@@ -9,6 +9,13 @@
  */
 declare(strict_types=1);
 
+/* Participant registration for Forum 2026 is closed. Keep this guard even if a thin wrapper is bypassed. */
+http_response_code(410);
+header('Content-Type: text/plain; charset=UTF-8');
+header('Cache-Control: no-store');
+echo 'error:closed';
+exit;
+
 require_once __DIR__ . '/mail-input-safety.php';
 
 header('Content-Type: text/plain; charset=UTF-8');

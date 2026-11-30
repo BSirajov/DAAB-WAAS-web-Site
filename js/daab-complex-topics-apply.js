@@ -68,6 +68,11 @@
       submit: "Müraciətinizi göndərin",
       sent: "Müraciət göndərildi.",
       submitFailed: "Müraciət göndərilmədi. Yazdıqlarınız saxlanılıb. Bir az sonra yenidən cəhd edin.",
+      rateLimited: "Bir az çox göndərmə cəhdi oldu. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+      tooLarge: "Göndərilən məlumat çox böyükdür. Faylların həcmini azaldın və yenidən cəhd edin.",
+      captchaRequired: "Təhlükəsizlik sualının cavabını yazın.",
+      captchaInvalid: "Təhlükəsizlik cavabı yanlışdır. Yeni sual alın və yenidən cəhd edin.",
+      csrfInvalid: "Təhlükəsizlik nişanı köhnəlib. Səhifəni yeniləyin və yenidən cəhd edin.",
       phpUnavailable: "Bu önbaxışda poçt proqramı işləmir. Müraciət saxlanılıb, amma göndərilməyib.",
       fileReady: "Göndərməyə hazırdır",
       remove: "Sil",
@@ -122,6 +127,11 @@
       submit: "Submit your application",
       sent: "Application sent.",
       submitFailed: "The application was not sent. What you entered is still here. Please try again in a moment.",
+      rateLimited: "Too many submissions were attempted. Please try again in a few minutes.",
+      tooLarge: "The submission is too large. Reduce the file size and try again.",
+      captchaRequired: "Please answer the security question.",
+      captchaInvalid: "The security answer is wrong. Get a new question and try again.",
+      csrfInvalid: "The security token expired. Refresh the page and try again.",
       phpUnavailable: "Mail is not available in this preview. Your application is still on the page, but it was not sent.",
       fileReady: "Ready to submit",
       remove: "Remove",
@@ -643,12 +653,7 @@
     panel.hidden = !val("other-title");
   }
 
-  function syncAudience(changed) {
-    if (changed && changed.checked) {
-      document.querySelectorAll('input[name="audience"]').forEach(function (input) {
-        if (input !== changed) input.checked = false;
-      });
-    }
+  function syncAudience() {
     var panel = byId("audience-other-wrap");
     var input = byId("audience-other-text");
     if (!panel) return;
@@ -1005,6 +1010,10 @@
       var box = byId(confirms[i][0]);
       if (!box || !box.checked) return warn(box, t(confirms[i][1])), false;
     }
+    var captcha = byId("captcha-answer");
+    var csrf = byId("csrf-token");
+    if (captcha && !String(captcha.value || "").trim()) return warn(captcha, t("captchaRequired")), false;
+    if (csrf && !String(csrf.value || "").trim()) return warn(captcha || csrf, t("csrfInvalid")), false;
     return true;
   }
 
@@ -1045,9 +1054,24 @@
       "error:publication": t("publicationRequired"),
       "error:privacy": t("privacyRequired"),
       "error:unsafe": t("unsafe"),
-      "error:respect": t("respect")
+      "error:respect": t("respect"),
+      "error:rate": t("rateLimited"),
+      "error:too_large": t("tooLarge"),
+      "error:required": t("submitFailed"),
+      "error:captcha": t("captchaInvalid"),
+      "error:csrf": t("csrfInvalid")
     };
     return map[status] || "";
+  }
+
+  function refreshMailGuard() {
+    if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.refresh === "function") {
+      return window.DAAB_MAIL_GUARD.refresh({
+        formId: "ctApplyForm",
+        form: "complex-topics"
+      });
+    }
+    return Promise.resolve();
   }
 
   function setSending(on) {
@@ -1098,6 +1122,9 @@
           throw new Error(t("phpUnavailable"));
         }
         if (!response.ok || status !== "success") {
+          if (status === "error:captcha" || status === "error:csrf") {
+            refreshMailGuard();
+          }
           throw new Error(serverMessage(status) || t("submitFailed"));
         }
         showSuccess();
@@ -1204,9 +1231,7 @@
       input.addEventListener("change", syncLanguage);
     });
     document.querySelectorAll('input[name="audience"]').forEach(function (input) {
-      input.addEventListener("change", function () {
-        syncAudience(input);
-      });
+      input.addEventListener("change", syncAudience);
     });
     syncAi();
     document.querySelectorAll('input[name="participation"]').forEach(function (input) {
@@ -1244,6 +1269,12 @@
     }
     if (photoField) photoField.addEventListener("change", applyPhotoSelection);
     form.addEventListener("submit", submit);
+    if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.prepare === "function") {
+      window.DAAB_MAIL_GUARD.prepare({
+        formId: "ctApplyForm",
+        form: "complex-topics"
+      });
+    }
   }
 
   if (document.readyState === "loading") {

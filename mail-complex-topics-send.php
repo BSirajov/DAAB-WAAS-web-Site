@@ -7,6 +7,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/mail-input-safety.php';
+require_once __DIR__ . '/mail-send-once.php';
+require_once __DIR__ . '/mail-csrf-lib.php';
 
 header('Content-Type: text/plain; charset=UTF-8');
 
@@ -15,6 +17,9 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
     echo 'error';
     exit;
 }
+
+/* Up to 3 × 8 MB work files plus a photo; reject larger declared bodies early. */
+daab_mail_guard_request('complex-topics', 28_000_000, 8, 600);
 
 $locale = defined('DAAB_APPLICATION_MAIL_LOCALE') ? (string) DAAB_APPLICATION_MAIL_LOCALE : 'en';
 $isAz = $locale === 'az';
@@ -430,9 +435,12 @@ function daab_ct_read_photo(): array
 }
 
 if (daab_ct_field('website') !== '') {
+    http_response_code(200);
     echo 'success';
     exit;
 }
+
+daab_csrf_require('complex-topics', daab_ct_field('csrf_token'), daab_ct_field('captcha_answer'));
 
 $firstName = daab_ct_field('first_name');
 $surname = daab_ct_field('surname');
@@ -789,7 +797,6 @@ foreach ($bodyLabels as $key => $label) {
     }
 }
 
-require_once __DIR__ . '/mail-send-once.php';
 $mailOnceKey = strtolower($email) . "\n" . $title . "\n" . $topicId . "\ncomplex-topics";
 if (!daab_claim_mail_send($mailOnceKey)) {
     echo 'success';

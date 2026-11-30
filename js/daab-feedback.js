@@ -45,6 +45,11 @@
       submitting: "Göndərilir…",
       submit: "Rəyinizi göndərin",
       submitFailed: "Rəy göndərilmədi. Məlumatlarınız formada qalıb — yenidən cəhd edin.",
+      rateLimited: "Bir az çox göndərmə cəhdi oldu. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+      tooLarge: "Göndərilən məlumat çox böyükdür. Daha kiçik faylla yenidən cəhd edin.",
+      captchaRequired: "Təhlükəsizlik sualının cavabını yazın.",
+      captchaInvalid: "Təhlükəsizlik cavabı yanlışdır. Yeni sual alın və yenidən cəhd edin.",
+      csrfInvalid: "Təhlükəsizlik nişanı köhnəlib. Səhifəni yeniləyin və yenidən cəhd edin.",
       phpUnavailable: "Bu baxış serveri e-poçt göndərə bilmir. Canlı saytda rəy info@daab-waas.com ünvanına çatdırılır. Məlumatlarınız formada qalıb.",
       networkError: "Bağlantı kəsildi. Məlumatlarınız formada qalıb — yenidən cəhd edin.",
       fileReady: "Göndərməyə hazırdır",
@@ -68,6 +73,11 @@
       submitting: "Sending…",
       submit: "Send your feedback",
       submitFailed: "Your feedback could not be sent. What you entered is still in the form — please try again.",
+      rateLimited: "Too many submissions were attempted. Please try again in a few minutes.",
+      tooLarge: "The submission is too large. Please try again with a smaller file.",
+      captchaRequired: "Please answer the security question.",
+      captchaInvalid: "The security answer is wrong. Get a new question and try again.",
+      csrfInvalid: "The security token expired. Refresh the page and try again.",
       phpUnavailable: "This preview server cannot send email. On the live site, feedback is delivered to info@daab-waas.com. What you entered is still in the form.",
       networkError: "The connection failed. What you entered is still in the form — please try again.",
       fileReady: "Ready to submit",
@@ -545,6 +555,16 @@
       warn(privacy, text("privacyRequired"));
       return false;
     }
+    var captcha = byId("captcha-answer");
+    var csrf = byId("csrf-token");
+    if (captcha && !String(captcha.value || "").trim()) {
+      warn(captcha, text("captchaRequired"));
+      return false;
+    }
+    if (csrf && !String(csrf.value || "").trim()) {
+      warn(captcha || csrf, text("csrfInvalid"));
+      return false;
+    }
     return true;
   }
 
@@ -665,8 +685,20 @@
           "error:privacy": "privacyRequired",
           "error:file_type": "fileType",
           "error:file_size": "fileSize",
-          "error:file_invalid": "fileType"
+          "error:file_invalid": "fileType",
+          "error:rate": "rateLimited",
+          "error:too_large": "tooLarge",
+          "error:captcha": "captchaInvalid",
+          "error:csrf": "csrfInvalid"
         };
+        if (first === "error:captcha" || first === "error:csrf") {
+          if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.refresh === "function") {
+            window.DAAB_MAIL_GUARD.refresh({
+              formId: "feedbackForm",
+              form: "feedback"
+            });
+          }
+        }
         if (result.status === 404 || result.status === 405 || result.status === 501) {
           showStatus(text("phpUnavailable"), true);
           return;
@@ -690,6 +722,12 @@
     var started = byId("form-started");
     if (started) started.value = String(Date.now());
     prefillUrl();
+    if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.prepare === "function") {
+      window.DAAB_MAIL_GUARD.prepare({
+        formId: "feedbackForm",
+        form: "feedback"
+      });
+    }
     form.addEventListener("submit", submitForm);
     var choose = byId("attachment-choose");
     var input = byId("attachment");

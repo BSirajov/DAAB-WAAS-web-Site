@@ -576,6 +576,11 @@
         submitFailed: isForumRegister()
           ? "Qeydiyyat göndərilmədi. Bir az sonra yenidən cəhd edin və ya info@daab-waas.com ünvanına yazın."
           : "Müraciət göndərilmədi. Bir az sonra yenidən cəhd edin və ya info@daab-waas.com ünvanına yazın.",
+        rateLimited: "Bir az çox göndərmə cəhdi oldu. Bir neçə dəqiqə sonra yenidən cəhd edin.",
+        tooLarge: "Göndərilən məlumat çox böyükdür. Daha kiçik fayllarla yenidən cəhd edin.",
+        captchaRequired: "Təhlükəsizlik sualının cavabını yazın.",
+        captchaInvalid: "Təhlükəsizlik cavabı yanlışdır. Yeni sual alın və yenidən cəhd edin.",
+        csrfInvalid: "Təhlükəsizlik nişanı köhnəlib. Səhifəni yeniləyin və yenidən cəhd edin.",
         networkError: "Şəbəkə xətası. İnternet bağlantınızı yoxlayın və yenidən cəhd edin.",
         expandSection: "Bölməni aç",
         collapseSection: "Bölməni yığ",
@@ -642,6 +647,11 @@
         submitFailed: isForumRegister()
           ? "Could not submit your registration. Please try again or email info@daab-waas.com."
           : "Could not submit your application. Please try again or email info@daab-waas.com.",
+        rateLimited: "Too many submissions were attempted. Please try again in a few minutes.",
+        tooLarge: "The submission is too large. Please try again with smaller files.",
+        captchaRequired: "Please answer the security question.",
+        captchaInvalid: "The security answer is wrong. Get a new question and try again.",
+        csrfInvalid: "The security token expired. Refresh the page and try again.",
         networkError: "Network error. Check your connection and try again.",
         expandSection: "Expand section",
         collapseSection: "Collapse section",
@@ -1454,6 +1464,9 @@
       additional_info: (byId("addinfo") && byId("addinfo").value.trim()) || "",
       cv_confirm: getCvConfirmValue(),
       privacy_confirm: getPrivacyConfirmValue(),
+      csrf_token: (byId("csrf-token") && byId("csrf-token").value.trim()) || "",
+      captcha_answer: (byId("captcha-answer") && byId("captcha-answer").value.trim()) || "",
+      form_started: (byId("form-started") && byId("form-started").value.trim()) || "",
     };
     if (fieldOfStudyEl) {
       payload.field_of_study = fieldOfStudyEl.value.trim();
@@ -1508,13 +1521,31 @@
             if (isPhpHandlerUnavailable(response.status, status, text)) {
               throw new Error(uiText("phpUnavailable"));
             }
+            if (status === "error:captcha" || status === "error:csrf") {
+              if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.refresh === "function") {
+                window.DAAB_MAIL_GUARD.refresh({
+                  formId: "mainForm",
+                  form: "membership"
+                });
+              }
+            }
             var safetyMessage = status === "error:respect"
               ? uiText("respect")
               : status === "error:unsafe"
               ? uiText("unsafe")
               : status === "error:email"
                 ? uiText("emailInvalid")
-                : "";
+                : status === "error:required"
+                  ? uiText("requiredFields")
+                  : status === "error:rate"
+                    ? uiText("rateLimited")
+                    : status === "error:too_large"
+                      ? uiText("tooLarge")
+                      : status === "error:captcha"
+                        ? uiText("captchaInvalid")
+                        : status === "error:csrf"
+                          ? uiText("csrfInvalid")
+                          : "";
             throw new Error(
               uploadErrorFromStatus(status) ||
                 safetyMessage ||
@@ -1617,8 +1648,8 @@
     if (window.html2canvas && getJsPDFConstructor()) return Promise.resolve();
     if (reviewPdfLibsPromise) return reviewPdfLibsPromise;
     var root = applicationAssetRoot();
-    reviewPdfLibsPromise = loadScriptOnce(root + "js/vendor/html2canvas.min.js?v=20261126-1153").then(function () {
-      return loadScriptOnce(root + "js/vendor/jspdf.umd.min.js?v=20261126-1153");
+    reviewPdfLibsPromise = loadScriptOnce(root + "js/vendor/html2canvas.min.js?v=1").then(function () {
+      return loadScriptOnce(root + "js/vendor/jspdf.umd.min.js?v=1");
     });
     return reviewPdfLibsPromise;
   }
@@ -2151,6 +2182,16 @@
     }
     if (!validateFileUploads()) return false;
     if (!validatePrivacyConfirm()) return false;
+    var captcha = byId("captcha-answer");
+    var csrf = byId("csrf-token");
+    if (captcha && !String(captcha.value || "").trim()) {
+      warnRequiredField(captcha, uiText("captchaRequired"));
+      return false;
+    }
+    if (csrf && !String(csrf.value || "").trim()) {
+      warnRequiredField(captcha || csrf, uiText("csrfInvalid"));
+      return false;
+    }
     return true;
   }
 
@@ -2772,16 +2813,16 @@
         var scripts = document.getElementsByTagName("script");
         var i;
         for (i = 0; i < scripts.length; i++) {
-          if ((scripts[i].src || "").indexOf("daab-membership-application.js?v=20261126-1153") !== -1) {
+          if ((scripts[i].src || "").indexOf("daab-membership-application.js") !== -1) {
             src = scripts[i].src;
             break;
           }
         }
       }
-      if (!src) return "../js/cities/" + encodeURIComponent(countryCode) + ".json?v=20261126-1153";
+      if (!src) return "../js/cities/" + encodeURIComponent(countryCode) + ".json";
       return src.replace(
         /daab-membership-application\.js(?:\?.*)?$/,
-        "cities/" + encodeURIComponent(countryCode) + ".json?v=20261126-1153"
+        "cities/" + encodeURIComponent(countryCode) + ".json"
       );
     }
 
@@ -3276,7 +3317,7 @@
       phoneFlagAssetRoot() +
       "images/flags/4x3/" +
       String(countryCode || "").toLowerCase() +
-      ".svg?v=20261126-1153"
+      ".svg"
     );
   }
 
@@ -3763,6 +3804,12 @@
     if (document.body.classList.contains("ct-apply-page")) {
       initCountryDropdowns();
       return;
+    }
+    if (window.DAAB_MAIL_GUARD && typeof window.DAAB_MAIL_GUARD.prepare === "function") {
+      window.DAAB_MAIL_GUARD.prepare({
+        formId: "mainForm",
+        form: "membership"
+      });
     }
     totalSections = countFormSections();
     document.querySelectorAll(".application-page .form-section").forEach(function (s) {

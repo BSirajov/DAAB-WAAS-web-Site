@@ -38,7 +38,7 @@
 <link href="../css/scientists-catalog-toolbar.css?v=11" rel="stylesheet"/>
 <link href="../css/daab-page-content-search.css?v=10" rel="stylesheet"/>
 <link href="../css/daab-sidebar-widget.css?v=7" rel="stylesheet"/>
-<link href="../css/daab-membership-application.css?v=82" rel="stylesheet"/>
+<link href="../css/daab-membership-application.css?v=83" rel="stylesheet"/>
 <script src="../js/daab-mobile.js?v=6" defer></script>
 <script src="../js/daab-perf.js?v=5" defer></script>
 <script src="../js/daab-sticky-chrome.js?v=8" defer></script>
@@ -57,7 +57,8 @@
 <script src="../js/daab-country-codes.js?v=3" defer></script>
 <script src="../js/daab-phone-codes.js?v=3" defer></script>
 <script src="../js/daab-respect.js?v=1" defer></script>
-<script src="../js/daab-membership-application.js?v=62" defer></script>
+<script src="../js/daab-mail-guard.js?v=1" defer></script>
+<script src="../js/daab-membership-application.js?v=63" defer></script>
 <script defer src="../js/daab-sidebar-spy.js?v=4"></script>
 <script defer src="../js/daab-sidebar-timeline.js?v=7"></script>
 <script defer src="../js/daab-page-content-search.js?v=10"></script>
@@ -620,11 +621,19 @@ Nəticə tapılmadı.
         </div>
 
         <p class="app-submit-notice">Müraciət məlumatlarınız təhlükəsiz serverə göndərilir və yalnız DAAB üzvlük komissiyası tərəfindən nəzərdən keçirilir.</p>
+        <div class="field-group app-captcha">
+          <label class="field-label" for="captcha-answer">Təhlükəsizlik yoxlaması <span class="req">*</span></label>
+          <span class="field-hint" id="captcha-hint">Sadə cəmi cavablayın ki, insan olduğunuzu bilək. <button type="button" class="app-captcha-refresh" id="captcha-refresh">Yeni sual</button></span>
+          <p class="app-captcha-q" id="captcha-question" aria-live="polite">…</p>
+          <input type="text" id="captcha-answer" name="captcha_answer" inputmode="numeric" autocomplete="off" required maxlength="4" aria-describedby="captcha-hint">
+        </div>
         <div class="app-submit-status" id="app-submit-status" role="status" aria-live="polite" hidden></div>
         <div class="app-honeypot" aria-hidden="true">
           <label for="website">Website</label>
           <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
         </div>
+        <input type="hidden" name="csrf_token" id="csrf-token" value="">
+        <input type="hidden" name="form_started" id="form-started" value="">
         <div class="app-btn-row">
           <button type="submit" class="app-btn app-btn-submit" id="appSubmitBtn"><span aria-hidden="true">✓</span> Göndər</button>
         </div>

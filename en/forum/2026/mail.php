@@ -1,4 +1,6 @@
 <?php
-/** EN Forum 2026 participant registration endpoint — posts to info@daab-waas.com */
-define('DAAB_APPLICATION_MAIL_LOCALE', 'en');
-require dirname(__DIR__, 3) . '/mail-forum-register-send.php';
+/** Forum 2026 participant registration is closed. */
+http_response_code(410);
+header('Content-Type: text/plain; charset=UTF-8');
+header('Cache-Control: no-store');
+echo 'error:closed';

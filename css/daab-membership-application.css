@@ -1184,6 +1184,27 @@
   border: 0 !important;
 }
 
+.application-page .app-captcha-q{
+  margin: 0.35rem 0 0.5rem;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.application-page .app-captcha-refresh{
+  margin-left: 0.35rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.application-page .app-captcha-refresh:disabled{
+  opacity: 0.55;
+  cursor: wait;
+}
+
 /* Shared sticky search + pill step toolbar (forum register + membership application) */
 html:is([data-daab-page-id="forum-2026-register"], [data-daab-page-id="membership-application"], [data-daab-page-id="complex-topics-apply"]) {
   --daab-sticky-local-offset: 0px;

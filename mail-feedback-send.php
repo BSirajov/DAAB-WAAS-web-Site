@@ -17,6 +17,10 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+require_once __DIR__ . '/mail-send-once.php';
+require_once __DIR__ . '/mail-csrf-lib.php';
+daab_mail_guard_request('feedback', 6_000_000, 8, 600);
+
 require_once __DIR__ . '/mail-feedback-lib.php';
 
 $locale = defined('DAAB_APPLICATION_MAIL_LOCALE') ? (string) DAAB_APPLICATION_MAIL_LOCALE : 'en';
@@ -34,6 +38,12 @@ if ($honeypot !== '') {
     echo 'success';
     exit;
 }
+
+daab_csrf_require(
+    'feedback',
+    daab_feedback_field($_POST, 'csrf_token'),
+    daab_feedback_field($_POST, 'captcha_answer')
+);
 
 $started = (int) daab_feedback_field($_POST, 'form_started');
 if ($started > 0) {
@@ -145,7 +155,6 @@ foreach ($labels as $key => $label) {
     $body .= $label . ': ' . str_replace("\n", ' ', $value) . "\n";
 }
 
-require_once __DIR__ . '/mail-send-once.php';
 $mailOnceKey = strtolower($fields['email']) . "\n"
     . $fields['feedback_type'] . "\n"
     . $fields['subject'] . "\n"
