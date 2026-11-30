@@ -185,9 +185,9 @@ def make_infographic(lang: str) -> Image.Image:
         d.text((85, y), item, font=font(18), fill=INK)
         y += 32
     foot = (
-        "Day-to-day delivery remains with WAAS / DAAB. Official call confirms final rules and any deadline."
+        "Day-to-day delivery remains with WAAS / DAAB. Official call confirms the final rules."
         if lang == "en"
-        else "Gündəlik icra DAAB / WAAS-dadır. Yekun qaydalar və son tarix rəsmi elanda təsdiqlənir."
+        else "Gündəlik icra DAAB / WAAS-dadır. Yekun qaydalar rəsmi elanda təsdiqlənir."
     )
     draw_wrapped(d, (60, 930), foot, font(17), MUTED, W - 140)
     return img
@@ -230,7 +230,7 @@ def slides_for(lang: str) -> list[Image.Image]:
                 [
                     "School pupils, students, teachers, lecturers, scientists, IT professionals and others.",
                     "Individual entries or recommended teams of two or three.",
-                    "First year aimed at Azerbaijan and the diaspora; Azerbaijani and English accepted.",
+                    "Opening model aimed at Azerbaijan and the diaspora; Azerbaijani and English accepted.",
                 ],
                 "",
             ),
@@ -271,7 +271,7 @@ def slides_for(lang: str) -> list[Image.Image]:
                     "Azerbaijan National Academy of Sciences",
                     "Day-to-day delivery remains with WAAS / DAAB.",
                 ],
-                "Dates and final rules will be confirmed in the official call.",
+                "Final rules will be confirmed in the official call.",
             ),
         ]
     else:
@@ -290,7 +290,7 @@ def slides_for(lang: str) -> list[Image.Image]:
                 [
                     "Şagirdlər, tələbələr, müəllimlər, alimlər, İT mütəxəssisləri və digərləri.",
                     "Fərdi və ya tövsiyə olunan 2–3 nəfərlik komanda.",
-                    "İlk il Azərbaycan və diaspora auditoriyasına yönəlir; Azərbaycan və ingilis dilləri qəbul olunur.",
+                    "Başlanğıc model Azərbaycan və diaspora auditoriyasına yönəlir; Azərbaycan və ingilis dilləri qəbul olunur.",
                 ],
                 "",
             ),
@@ -331,7 +331,7 @@ def slides_for(lang: str) -> list[Image.Image]:
                     "Azərbaycan Milli Elmlər Akademiyası",
                     "Gündəlik icra DAAB / WAAS-dadır.",
                 ],
-                "Tarixlər və yekun qaydalar rəsmi elanda təsdiqlənəcək.",
+                "Yekun qaydalar rəsmi elanda təsdiqlənəcək.",
             ),
         ]
     total = len(content)
