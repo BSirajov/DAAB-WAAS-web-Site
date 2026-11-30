@@ -1648,8 +1648,8 @@
     if (window.html2canvas && getJsPDFConstructor()) return Promise.resolve();
     if (reviewPdfLibsPromise) return reviewPdfLibsPromise;
     var root = applicationAssetRoot();
-    reviewPdfLibsPromise = loadScriptOnce(root + "js/vendor/html2canvas.min.js?v=20261201-0106").then(function () {
-      return loadScriptOnce(root + "js/vendor/jspdf.umd.min.js?v=20261201-0106");
+    reviewPdfLibsPromise = loadScriptOnce(root + "js/vendor/html2canvas.min.js?v=20261201-0143").then(function () {
+      return loadScriptOnce(root + "js/vendor/jspdf.umd.min.js?v=20261201-0143");
     });
     return reviewPdfLibsPromise;
   }
@@ -2813,16 +2813,16 @@
         var scripts = document.getElementsByTagName("script");
         var i;
         for (i = 0; i < scripts.length; i++) {
-          if ((scripts[i].src || "").indexOf("daab-membership-application.js?v=20261201-0106") !== -1) {
+          if ((scripts[i].src || "").indexOf("daab-membership-application.js?v=20261201-0143") !== -1) {
             src = scripts[i].src;
             break;
           }
         }
       }
-      if (!src) return "../js/cities/" + encodeURIComponent(countryCode) + ".json?v=20261201-0106";
+      if (!src) return "../js/cities/" + encodeURIComponent(countryCode) + ".json?v=20261201-0143";
       return src.replace(
         /daab-membership-application\.js(?:\?.*)?$/,
-        "cities/" + encodeURIComponent(countryCode) + ".json?v=20261201-0106"
+        "cities/" + encodeURIComponent(countryCode) + ".json?v=20261201-0143"
       );
     }
 
@@ -3317,7 +3317,7 @@
       phoneFlagAssetRoot() +
       "images/flags/4x3/" +
       String(countryCode || "").toLowerCase() +
-      ".svg?v=20261201-0106"
+      ".svg?v=20261201-0143"
     );
   }
 
