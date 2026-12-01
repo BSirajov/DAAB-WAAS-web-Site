@@ -465,8 +465,8 @@
 
   var script = document.currentScript;
   var lexiconUrl = script && script.src
-    ? new URL("../i18n/feedback-language.json?v=20261201-0941", script.src).href
-    : "i18n/feedback-language.json?v=20261201-0941";
+    ? new URL("../i18n/feedback-language.json?v=20261201-1135", script.src).href
+    : "i18n/feedback-language.json?v=20261201-1135";
   root.daabRespectReady = fetch(lexiconUrl)
     .then(function (res) {
       if (!res.ok) throw new Error("lexicon");
