@@ -85,9 +85,9 @@ def make_infographic(lang: str) -> Image.Image:
 
     # ownership strip
     own = (
-        "The initiative belongs to WAAS / DAAB (owner, initiator, organizer). Support is expected from the State Committee for Work with the Diaspora, the Ministry of Science and Education, and ANAS — anticipated, not confirmed."
+        "The initiative belongs to WAAS / DAAB (owner, initiator, organizer). The support of the State Committee for Work with the Diaspora, the Ministry of Science and Education, and ANAS is desired."
         if lang == "en"
-        else "Təşəbbüs DAAB / WAAS-a məxsusdur (sahib, təşəbbüskar, təşkilatçı). Diasporla İş üzrə Dövlət Komitəsinin, Elm və Təhsil Nazirliyinin və AMEA-nın dəstək verməsi gözlənilir — gözlənilən, təsdiqlənməmiş."
+        else "Təşəbbüs DAAB / WAAS-a məxsusdur (sahib, təşəbbüskar, təşkilatçı). Diasporla İş üzrə Dövlət Komitəsinin, Elm və Təhsil Nazirliyinin və AMEA-nın dəstəyi arzu olunandır."
     )
     card(d, (40, 130, W - 40, 210), fill=(232, 241, 248), outline=(180, 205, 220))
     draw_wrapped(d, (60, 150), own, font(22), INK, W - 140)

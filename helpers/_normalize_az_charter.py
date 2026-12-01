@@ -1012,13 +1012,13 @@ def fix_footer(text: str) -> str:
         1,
     )
     text = text.replace(
-        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0143</div>',
-        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0143</div>',
+        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0941</div>',
+        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0941</div>',
         1,
     )
     text = text.replace(
-        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0143</div>',
-        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0143</div>',
+        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0941</div>',
+        '<div class="footer-bottom">© DAAB-WAAS - All rights reserved | Build 20261201 - 0941</div>',
         1,
     )
     return text

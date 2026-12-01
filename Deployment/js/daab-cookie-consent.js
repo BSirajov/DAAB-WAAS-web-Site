@@ -6,7 +6,7 @@
   "use strict";
 
   var STORAGE_KEY = "daab-cookie-consent";
-  var CSS_HREF = "css/daab-cookie-banner.css?v=20261201-0143";
+  var CSS_HREF = "css/daab-cookie-banner.css?v=20261201-0941";
   var bannerEl = null;
   var previouslyFocused = null;
   var keydownBound = false;
