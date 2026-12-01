@@ -1,5 +1,5 @@
 /**
- * Application form for Complex Topics, Clear Explanations.
+ * Expression-of-interest form for Complex Topics, Clear Explanations.
  * Visual pattern follows the Forum 2026 registration form.
  */
 (function () {
@@ -64,16 +64,16 @@
       privacyRequired: "Məxfilik bildirişini təsdiq edin.",
       unsafe: "Zəhmət olmasa bunu adi dildə yazın. Kod və sayta zərər verə biləcək mətn göndərilə bilməz.",
       respect: "Zəhmət olmasa, nəzakətli ifadələrdən istifadə edin. Göndərməzdən əvvəl işarələnmiş xanadakı təhqiramiz və ya nalayiq ifadələri düzəldin.",
-      sending: "Müraciət göndərilir…",
-      submit: "Müraciətinizi göndərin",
-      sent: "Müraciət göndərildi.",
-      submitFailed: "Müraciət göndərilmədi. Yazdıqlarınız saxlanılıb. Bir az sonra yenidən cəhd edin.",
+      sending: "İlkin maraq göndərilir…",
+      submit: "İlkin maraq bəyanatı göndərin",
+      sent: "İlkin maraq göndərildi.",
+      submitFailed: "İlkin maraq göndərilmədi. Yazdıqlarınız saxlanılıb. Bir az sonra yenidən cəhd edin.",
       rateLimited: "Bir az çox göndərmə cəhdi oldu. Bir neçə dəqiqə sonra yenidən cəhd edin.",
       tooLarge: "Göndərilən məlumat çox böyükdür. Faylların həcmini azaldın və yenidən cəhd edin.",
       captchaRequired: "Təhlükəsizlik sualının cavabını yazın.",
       captchaInvalid: "Təhlükəsizlik cavabı yanlışdır. Yeni sual alın və yenidən cəhd edin.",
       csrfInvalid: "Təhlükəsizlik nişanı köhnəlib. Səhifəni yeniləyin və yenidən cəhd edin.",
-      phpUnavailable: "Bu önbaxışda poçt proqramı işləmir. Müraciət saxlanılıb, amma göndərilməyib.",
+      phpUnavailable: "Bu önbaxışda poçt proqramı işləmir. İlkin maraq saxlanılıb, amma göndərilməyib.",
       fileReady: "Göndərməyə hazırdır",
       remove: "Sil",
       noTopic: "Uyğun mövzu tapılmadı. Aşağıdakı sahədə başqa mövzu təklif edə bilərsiniz."
@@ -123,16 +123,16 @@
       privacyRequired: "Confirm the privacy notice.",
       unsafe: "Please rewrite this in plain language. Code and other text that could harm the site cannot be sent.",
       respect: "Please use respectful language. Review the highlighted field and remove any offensive or abusive wording before submitting.",
-      sending: "Sending your application…",
-      submit: "Submit your application",
-      sent: "Application sent.",
-      submitFailed: "The application was not sent. What you entered is still here. Please try again in a moment.",
+      sending: "Sending your expression of interest…",
+      submit: "Submit your expression of interest",
+      sent: "Expression of interest sent.",
+      submitFailed: "The expression of interest was not sent. What you entered is still here. Please try again in a moment.",
       rateLimited: "Too many submissions were attempted. Please try again in a few minutes.",
       tooLarge: "The submission is too large. Reduce the file size and try again.",
       captchaRequired: "Please answer the security question.",
       captchaInvalid: "The security answer is wrong. Get a new question and try again.",
       csrfInvalid: "The security token expired. Refresh the page and try again.",
-      phpUnavailable: "Mail is not available in this preview. Your application is still on the page, but it was not sent.",
+      phpUnavailable: "Mail is not available in this preview. Your expression of interest is still on the page, but it was not sent.",
       fileReady: "Ready to submit",
       remove: "Remove",
       noTopic: "No topic matches. You can propose another topic in the field below."
@@ -771,7 +771,7 @@
   }
 
   function photoProblem(file) {
-    if (!file) return t("photoRequired");
+    if (!file) return "";
     var name = String(file.name || "");
     if (/\.(php\d?|phtml|phar|svg|html?|js|exe|dll|sh|bat|cmd|htaccess)(?:\.|$)/i.test(name)) {
       return t("photoType");
@@ -885,8 +885,7 @@
     if (!val("surname")) return warn(surname, t("surnameRequired")), false;
     if (!nameOk(val("surname")) || textUnsafe(val("surname"))) return warn(surname, t("surnameInvalid")), false;
     var dob = byId("dob");
-    if (!val("dob")) return warn(dob, t("dobRequired")), false;
-    if (!parseDobDisplay(val("dob"))) return warn(dob, t("dobInvalid")), false;
+    if (val("dob") && !parseDobDisplay(val("dob"))) return warn(dob, t("dobInvalid")), false;
     var email = byId("email");
     if (!val("email")) return warn(email, t("emailRequired")), false;
     if (!emailOk(val("email"))) return warn(email, t("emailInvalid")), false;

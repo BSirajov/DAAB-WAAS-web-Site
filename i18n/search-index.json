@@ -217,12 +217,12 @@
       "type": "page",
       "pageId": "complex-topics",
       "anchor": "",
-      "title": "DAAB — Çətin mövzu, aydın izah",
-      "summary": "Çətin mövzuları aydın və sadə izahı. İnformatika, kompüter elmləri və İKT üzrə seçilmiş mühazirələr açıq müsabiqəsi.",
+      "title": "DAAB — Mürəkkəb mövzu, aydın izah",
+      "summary": "Mürəkkəb mövzuların aydın və sadə izahı. İnformatika, kompüter elmləri və İKT üzrə seçilmiş mühazirələr açıq müsabiqəsi.",
       "tag": "Səhifə",
       "icon": "📘",
       "boost": 12,
-      "norm": "daab cetin movzu aydin izah cetin movzulari aydin ve sade izahi. informatika komputer elmleri ve ikt uzre secilmis muhazireler aciq musabiqesi."
+      "norm": "daab murekkeb movzu aydin izah murekkeb movzularin aydin ve sade izahi. informatika komputer elmleri ve ikt uzre secilmis muhazireler aciq musabiqesi."
     },
     {
       "id": "page-complex-topics-en",
@@ -243,12 +243,12 @@
       "type": "page",
       "pageId": "complex-topics-apply",
       "anchor": "",
-      "title": "DAAB — Müraciətinizi göndərin: Çətin mövzu, aydın izah",
-      "summary": "Qısa təsvir",
+      "title": "DAAB — İlkin maraq bəyanatı göndərin: Mürəkkəb mövzu, aydın izah",
+      "summary": "DAAB-ın «Mürəkkəb mövzu, aydın izah» açıq müsabiqəsinə ilkin maraq: mövzu, format və auditoriyanı göstərərək ilkin maraq bəyanatı göndərin.",
       "tag": "Səhifə",
       "icon": "📝",
       "boost": 12,
-      "norm": "daab muracietinizi gonderin cetin movzu aydin izah qisa tesvir"
+      "norm": "daab ilkin maraq beyanati gonderin murekkeb movzu aydin izah daab in murekkeb movzu aydin izah aciq musabiqesine ilkin maraq movzu format ve auditoriyani gostererek ilkin maraq beyanati gonderin."
     },
     {
       "id": "page-complex-topics-apply-en",
@@ -256,12 +256,12 @@
       "type": "page",
       "pageId": "complex-topics-apply",
       "anchor": "",
-      "title": "WAAS — Submit your application: Complex Topics, Clear Explanations",
-      "summary": "Brief description",
+      "title": "WAAS — Submit your expression of interest: Complex Topics, Clear Explanations",
+      "summary": "Send an expression of interest for the WAAS open competition “Complex Topics, Clear Explanations”: topic, format and audience.",
       "tag": "Page",
       "icon": "📝",
       "boost": 12,
-      "norm": "waas submit your application complex topics clear explanations brief description"
+      "norm": "waas submit your expression of interest complex topics clear explanations send an expression of interest for the waas open competition complex topics clear explanations topic format and audience."
     },
     {
       "id": "page-complex-topics-approach-az",
@@ -270,11 +270,11 @@
       "pageId": "complex-topics-approach",
       "anchor": "",
       "title": "DAAB — Müsabiqənin təşkili",
-      "summary": "Complex Topics, Clear Explanations müsabiqəsinin sistemləşdirilmiş konsepsiya və icra üzrə işçi sənədi. Təsdiqlənmiş Əsasnamə deyil; büdcə və maliyyə dəstəyi müəyyən edilməyib.",
+      "summary": "«Mürəkkəb mövzu, aydın izah» müsabiqəsinin sistemləşdirilmiş konsepsiya və icra üzrə işçi sənədi. Təsdiqlənmiş Əsasnamə deyil; büdcə və maliyyə dəstəyi müəyyən edilməyib.",
       "tag": "Səhifə",
       "icon": "📄",
       "boost": 12,
-      "norm": "daab musabiqenin teskili complex topics clear explanations musabiqesinin sistemlesdirilmis konsepsiya ve icra uzre isci senedi. tesdiqlenmis esasname deyil budce ve maliyye desteyi mueyyen edilmeyib."
+      "norm": "daab musabiqenin teskili murekkeb movzu aydin izah musabiqesinin sistemlesdirilmis konsepsiya ve icra uzre isci senedi. tesdiqlenmis esasname deyil budce ve maliyye desteyi mueyyen edilmeyib."
     },
     {
       "id": "page-complex-topics-approach-en",
@@ -296,11 +296,11 @@
       "pageId": "complex-topics-informatics",
       "anchor": "",
       "title": "DAAB — Mövzu seçimi üzrə bələdçi",
-      "summary": "“Çətin mövzu, aydın izah” müsabiqəsi üçün informatikanın populyar və çətin mövzuları üzrə işçi bələdçi. Səhifə tədris prioritetlərini, mövcud marağı, tədris tədqiqatlarını və nümunələri birləşdirir, mənbələr fərqlənəndə isə fərqi göstərir.",
+      "summary": "“Mürəkkəb mövzu, aydın izah” müsabiqəsi üçün informatikanın populyar və mürəkkəb mövzuları üzrə işçi bələdçi. Səhifə tədris prioritetlərini, mövcud marağı, tədris tədqiqatlarını və nümunələri birləşdirir; mövzu siyahısını bağlamır və rəsmi elanı əvəz etmir.",
       "tag": "Səhifə",
       "icon": "📗",
       "boost": 12,
-      "norm": "daab movzu secimi uzre beledci cetin movzu aydin izah musabiqesi ucun informatikanin populyar ve cetin movzulari uzre isci beledci. sehife tedris prioritetlerini movcud maragi tedris tedqiqatlarini ve numuneleri birlesdirir menbeler ferqlenende ise ferqi gosterir."
+      "norm": "daab movzu secimi uzre beledci murekkeb movzu aydin izah musabiqesi ucun informatikanin populyar ve murekkeb movzulari uzre isci beledci. sehife tedris prioritetlerini movcud maragi tedris tedqiqatlarini ve numuneleri birlesdirir movzu siyahisini baglamir ve resmi elani evez etmir."
     },
     {
       "id": "page-complex-topics-informatics-en",
@@ -309,11 +309,11 @@
       "pageId": "complex-topics-informatics",
       "anchor": "",
       "title": "WAAS — Guide to topic selection",
-      "summary": "A working guide to popular and difficult informatics topics for Complex Topics, Clear Explanations. It combines curriculum priorities, current interest, teaching research and examples, and it marks where the sources differ.",
+      "summary": "A working guide to popular and difficult informatics topics for Complex Topics, Clear Explanations. It combines curriculum priorities, current interest, teaching research and examples. It does not close the topic list and does not replace the official call.",
       "tag": "Page",
       "icon": "📗",
       "boost": 12,
-      "norm": "waas guide to topic selection a working guide to popular and difficult informatics topics for complex topics clear explanations. it combines curriculum priorities current interest teaching research and examples and it marks where the sources differ."
+      "norm": "waas guide to topic selection a working guide to popular and difficult informatics topics for complex topics clear explanations. it combines curriculum priorities current interest teaching research and examples. it does not close the topic list and does not replace the official call."
     },
     {
       "id": "page-forum-2024-presentations-az",
@@ -1388,11 +1388,11 @@
       "pageId": "complex-topics-group",
       "anchor": "",
       "title": "Müsabiqə",
-      "summary": "Çətin mövzuların aydın və sadə izahı",
+      "summary": "Mürəkkəb mövzuların aydın və sadə izahı",
       "tag": "Naviqasiya",
       "icon": "🗂️",
       "boost": 11,
-      "norm": "musabiqe cetin movzularin aydin ve sade izahi layiheler"
+      "norm": "musabiqe murekkeb movzularin aydin ve sade izahi layiheler"
     },
     {
       "id": "nav-complex-topics-az",
@@ -1400,12 +1400,12 @@
       "type": "nav",
       "pageId": "complex-topics",
       "anchor": "",
-      "title": "Çətin mövzu, aydın izah",
-      "summary": "Çətin mövzuların aydın və sadə izahı",
+      "title": "Mürəkkəb mövzu, aydın izah",
+      "summary": "Mürəkkəb mövzuların aydın və sadə izahı",
       "tag": "Naviqasiya",
       "icon": "📘",
       "boost": 11,
-      "norm": "cetin movzu aydin izah cetin movzularin aydin ve sade izahi musabiqe"
+      "norm": "murekkeb movzu aydin izah murekkeb movzularin aydin ve sade izahi musabiqe"
     },
     {
       "id": "nav-complex-topics-approach-az",
@@ -1414,11 +1414,11 @@
       "pageId": "complex-topics-approach",
       "anchor": "",
       "title": "Müsabiqənin təşkili",
-      "summary": "“Çətin mövzu, aydın izah” müsabiqəsinin işçi planı",
+      "summary": "“Mürəkkəb mövzu, aydın izah” müsabiqəsinin işçi planı",
       "tag": "Naviqasiya",
       "icon": "📄",
       "boost": 11,
-      "norm": "musabiqenin teskili cetin movzu aydin izah musabiqesinin isci plani musabiqe"
+      "norm": "musabiqenin teskili murekkeb movzu aydin izah musabiqesinin isci plani musabiqe"
     },
     {
       "id": "nav-complex-topics-informatics-az",
@@ -1439,12 +1439,12 @@
       "type": "nav",
       "pageId": "complex-topics-apply",
       "anchor": "",
-      "title": "Müraciət",
-      "summary": "Müsabiqəyə müraciət formasını doldurun",
+      "title": "İlkin maraq",
+      "summary": "İlkin maraq bəyanatı formasını doldurun",
       "tag": "Naviqasiya",
       "icon": "📝",
       "boost": 11,
-      "norm": "muraciet musabiqeye muraciet formasini doldurun musabiqe"
+      "norm": "ilkin maraq ilkin maraq beyanati formasini doldurun musabiqe"
     },
     {
       "id": "nav-foundation-az",
@@ -1803,12 +1803,12 @@
       "type": "nav",
       "pageId": "complex-topics-apply",
       "anchor": "",
-      "title": "Apply",
-      "summary": "Submit an application for the competition",
+      "title": "Express interest",
+      "summary": "Submit an expression of interest for the competition",
       "tag": "Navigation",
       "icon": "📝",
       "boost": 11,
-      "norm": "apply submit an application for the competition competition"
+      "norm": "express interest submit an expression of interest for the competition competition"
     },
     {
       "id": "nav-foundation-en",
@@ -3312,24 +3312,11 @@
       "pageId": "complex-topics-informatics",
       "anchor": "about",
       "title": "Bələdçidən istifadə",
-      "summary": "Dünya Azərbaycanlı Alimlər Birliyinin (DAAB) bu səhifəsi «Çətin mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. Burada təhsil baxımından əhəmiyyətli və praktikada aktual olan mövzular, onların öyrən",
+      "summary": "Dünya Azərbaycanlı Alimlər Birliyinin (DAAB) bu səhifəsi «Mürəkkəb mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. Burada təhsil baxımından əhəmiyyətli və praktikada aktual olan mövzular, onların öyrən",
       "tag": "Bölmə",
       "icon": "📗",
       "boost": 9,
-      "norm": "beledciden istifade dunya azerbaycanli alimler birliyinin daab bu sehifesi cetin movzu aydin izah musabiqesinin istirakcilarina informatika movzusu secmekde komek edir. burada tehsil baximindan ehemiyyetli ve praktikada aktual olan movzular onlarin oyren"
-    },
-    {
-      "id": "section-complex-topics-informatics-differences-az",
-      "lang": "az",
-      "type": "section",
-      "pageId": "complex-topics-informatics",
-      "anchor": "differences",
-      "title": "Mənbələr arasındakı fərqlər",
-      "summary": "Aşağıdakı cədvəl iki mənbənin eyni fakta fərqli söz, qruplaşma və ya qətiyyətlə yanaşdığı yerləri toplayır. Bu, səhv və ya düzgün versiya seçimi deyil. İşlək izahda daha ehtiyatlı və ya daha dəqiq ifadə əsas götürülür, o biri qısa qeyd kimi",
-      "tag": "Bölmə",
-      "icon": "📗",
-      "boost": 9,
-      "norm": "menbeler arasindaki ferqler asagidaki cedvel iki menbenin eyni fakta ferqli soz qruplasma ve ya qetiyyetle yanasdigi yerleri toplayir. bu sehv ve ya duzgun versiya secimi deyil. islek izahda daha ehtiyatli ve ya daha deqiq ifade esas goturulur o biri qisa qeyd kimi"
+      "norm": "beledciden istifade dunya azerbaycanli alimler birliyinin daab bu sehifesi murekkeb movzu aydin izah musabiqesinin istirakcilarina informatika movzusu secmekde komek edir. burada tehsil baximindan ehemiyyetli ve praktikada aktual olan movzular onlarin oyren"
     },
     {
       "id": "section-complex-topics-informatics-sources-az",
@@ -3468,11 +3455,11 @@
       "pageId": "complex-topics-informatics",
       "anchor": "related",
       "title": "Müsabiqənin əlaqəli səhifələri",
-      "summary": "Açıq dəvət Çətin mövzu, aydın izah səhifəsindədir. Müsabiqənin necə təşkil olunacağına dair işçi plan Müsabiqənin təşkili səhifəsindədir.",
+      "summary": "Açıq dəvət Mürəkkəb mövzu, aydın izah səhifəsindədir. Müsabiqənin necə təşkil olunacağına dair işçi plan Müsabiqənin təşkili səhifəsindədir.",
       "tag": "Bölmə",
       "icon": "📗",
       "boost": 9,
-      "norm": "musabiqenin elaqeli sehifeleri aciq devet cetin movzu aydin izah sehifesindedir. musabiqenin nece teskil olunacagina dair isci plan musabiqenin teskili sehifesindedir."
+      "norm": "musabiqenin elaqeli sehifeleri aciq devet murekkeb movzu aydin izah sehifesindedir. musabiqenin nece teskil olunacagina dair isci plan musabiqenin teskili sehifesindedir."
     },
     {
       "id": "section-complex-topics-informatics-about-en",
@@ -3486,19 +3473,6 @@
       "icon": "📗",
       "boost": 9,
       "norm": "how to use this guide this page from the world association of azerbaijani scientists waas daab helps participants in the complex topics clear explanations competition choose an informatics topic. it brings together topics that matter in education and in p"
-    },
-    {
-      "id": "section-complex-topics-informatics-differences-en",
-      "lang": "en",
-      "type": "section",
-      "pageId": "complex-topics-informatics",
-      "anchor": "differences",
-      "title": "Where the sources differ",
-      "summary": "The table below collects places where the two sources treated the same fact with different wording, grouping or certainty. This is not a choice between a wrong version and a right one. The working explanation uses the more cautious or more ",
-      "tag": "Section",
-      "icon": "📗",
-      "boost": 9,
-      "norm": "where the sources differ the table below collects places where the two sources treated the same fact with different wording grouping or certainty. this is not a choice between a wrong version and a right one. the working explanation uses the more cautious or more"
     },
     {
       "id": "section-complex-topics-informatics-sources-en",

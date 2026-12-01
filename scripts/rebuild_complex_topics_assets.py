@@ -73,7 +73,7 @@ def make_infographic(lang: str) -> Image.Image:
     # header bar
     d.rectangle((0, 0, W, 110), fill=BLUE_DARK)
     title_en = "Complex Topics, Clear Explanations"
-    title_az = "Çətin mövzu, aydın izah"
+    title_az = "Mürəkkəb mövzu, aydın izah"
     title = title_en if lang == "en" else title_az
     sub = (
         "WAAS / DAAB open competition overview"
@@ -83,19 +83,10 @@ def make_infographic(lang: str) -> Image.Image:
     d.text((48, 28), title, font=font(36, True), fill=WHITE)
     d.text((48, 74), sub, font=font(20), fill=(200, 220, 235))
 
-    # ownership strip
-    own = (
-        "The initiative belongs to WAAS / DAAB (owner, initiator, organizer). The support of the State Committee for Work with the Diaspora, the Ministry of Science and Education, and ANAS is desired."
-        if lang == "en"
-        else "Təşəbbüs DAAB / WAAS-a məxsusdur (sahib, təşəbbüskar, təşkilatçı). Diasporla İş üzrə Dövlət Komitəsinin, Elm və Təhsil Nazirliyinin və AMEA-nın dəstəyi arzu olunandır."
-    )
-    card(d, (40, 130, W - 40, 210), fill=(232, 241, 248), outline=(180, 205, 220))
-    draw_wrapped(d, (60, 150), own, font(22), INK, W - 140)
-
     # left: formats
-    card(d, (40, 230, 760, 720))
+    card(d, (40, 130, 760, 720))
     left_title = "Nine submission formats" if lang == "en" else "Doqquz təqdimat formatı"
-    d.text((60, 250), left_title, font=font(26, True), fill=BLUE_DARK)
+    d.text((60, 150), left_title, font=font(26, True), fill=BLUE_DARK)
     formats_en = [
         "Article — about 2,000–5,000 words",
         "Video lecture — about 8–20 minutes",
@@ -118,7 +109,7 @@ def make_infographic(lang: str) -> Image.Image:
         "İnfoqrafika — həcm ayrıca razılaşdırılır",
         "İnteraktiv material — həcm ayrıca razılaşdırılır",
     ]
-    y = 300
+    y = 200
     for item in formats_en if lang == "en" else formats_az:
         d.ellipse((68, y + 8, 80, y + 20), fill=BLUE)
         draw_wrapped(d, (95, y), item, font(20), INK, 620)
@@ -132,21 +123,21 @@ def make_infographic(lang: str) -> Image.Image:
     draw_wrapped(d, (60, 670), note, font(18), MUTED, 660)
 
     # right: outcome + process
-    card(d, (800, 230, 1560, 520))
+    card(d, (800, 130, 1560, 520))
     out_t = "Outcome" if lang == "en" else "Nəticə"
-    d.text((820, 250), out_t, font=font(26, True), fill=BLUE_DARK)
+    d.text((820, 150), out_t, font=font(26, True), fill=BLUE_DARK)
     out_body = (
         "Selected works are published in the WAAS / DAAB digital repository. "
         "The best works may receive recognition (diplomas, certificates, nominations). "
         "No material prize fund has been set aside; any material awards appear only if confirmed in the official call. "
         "Quality badge: WAAS Selected Lecture (EN) / DAAB Seçilmiş mühazirə (AZ)."
         if lang == "en"
-        else "Seçilmiş işlər DAAB / WAAS rəqəmsal repozitoriyasında yayımlanır. "
+        else "Seçilmiş işlər DAAB / WAAS rəqəmsal platformasında yayımlanır. "
         "Ən yaxşı işlər tanına bilər (diplom, sertifikat, nominasiya). "
         "Maddi mükafat fondu ayrılmayıb; maddi mükafat yalnız rəsmi elanda təsdiqlənərsə olur. "
         "Keyfiyyət nişanı: DAAB Seçilmiş mühazirə (AZ) / WAAS Selected Lecture (EN)."
     )
-    draw_wrapped(d, (820, 300), out_body, font(20), INK, 700)
+    draw_wrapped(d, (820, 200), out_body, font(20), INK, 700)
 
     card(d, (800, 540, 1560, 720))
     proc_t = "How entries are judged" if lang == "en" else "İşlər necə qiymətləndirilir"
@@ -163,33 +154,43 @@ def make_infographic(lang: str) -> Image.Image:
         color = BLUE if i in (0, 3) else TEAL
         x, _ = pill(d, (x, y_pill), s, font(16, True), color)
 
-    # footer institutions
+    # organizer + desired support
     card(d, (40, 740, W - 40, 960), fill=WHITE)
-    inst_t = "Organizing institutions" if lang == "en" else "Təşkilatçı qurumlar"
-    d.text((60, 760), inst_t, font=font(24, True), fill=BLUE_DARK)
-    institutions_en = [
-        "World Association of Azerbaijani Scientists (WAAS / DAAB)",
-        "State Committee on Diaspora Affairs of the Republic of Azerbaijan",
+    org_t = "Organizer" if lang == "en" else "Təşkilatçı"
+    d.text((60, 755), org_t, font=font(24, True), fill=BLUE_DARK)
+    organizer = (
+        "World Association of Azerbaijani Scientists (WAAS / DAAB)"
+        if lang == "en"
+        else "Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS)"
+    )
+    d.rectangle((60, 792, 72, 804), fill=GREEN)
+    d.text((85, 786), organizer, font=font(18), fill=INK)
+
+    support_t = "Desired support" if lang == "en" else "Arzu olunan dəstək"
+    d.text((60, 825), support_t, font=font(22, True), fill=BLUE_DARK)
+    support_en = [
+        "State Committee for Work with Diaspora of the Republic of Azerbaijan",
         "Ministry of Science and Education of the Republic of Azerbaijan",
         "Azerbaijan National Academy of Sciences",
     ]
-    institutions_az = [
-        "Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS)",
+    support_az = [
         "Azərbaycan Respublikasının Diasporla İş üzrə Dövlət Komitəsi",
         "Azərbaycan Respublikasının Elm və Təhsil Nazirliyi",
         "Azərbaycan Milli Elmlər Akademiyası",
     ]
-    y = 805
-    for item in institutions_en if lang == "en" else institutions_az:
-        d.rectangle((60, y + 6, 72, y + 18), fill=GREEN)
-        d.text((85, y), item, font=font(18), fill=INK)
-        y += 32
+    y = 858
+    for item in support_en if lang == "en" else support_az:
+        d.rectangle((60, y + 6, 72, y + 18), fill=TEAL)
+        d.text((85, y), item, font=font(17), fill=INK)
+        y += 28
     foot = (
-        "Day-to-day delivery remains with WAAS / DAAB. Official call confirms the final rules."
+        "Support is desired; these institutions are not confirmed sponsors or co-organizers. "
+        "Official call confirms the final rules."
         if lang == "en"
-        else "Gündəlik icra DAAB / WAAS-dadır. Yekun qaydalar rəsmi elanda təsdiqlənir."
+        else "Dəstək arzu olunandır; bu qurumlar təsdiqlənmiş sponsor və ya həmtəşkilatçı deyil. "
+        "Yekun qaydalar rəsmi elanda təsdiqlənir."
     )
-    draw_wrapped(d, (60, 930), foot, font(17), MUTED, W - 140)
+    draw_wrapped(d, (60, 940), foot, font(16), MUTED, W - 140)
     return img
 
 
@@ -199,7 +200,7 @@ def make_slide(lang: str, page: int, total: int, title: str, bullets: list[str],
     d = ImageDraw.Draw(img)
     d.rectangle((0, 0, W, 16), fill=BLUE)
     d.rectangle((0, H - 70, W, H), fill=BLUE_DARK)
-    brand = "WAAS / DAAB — Complex Topics, Clear Explanations" if lang == "en" else "DAAB / WAAS — Çətin mövzu, aydın izah"
+    brand = "WAAS / DAAB — Complex Topics, Clear Explanations" if lang == "en" else "DAAB / WAAS — Mürəkkəb mövzu, aydın izah"
     d.text((60, H - 48), brand, font=font(22), fill=WHITE)
     d.text((W - 160, H - 48), f"{page}/{total}", font=font(22), fill=WHITE)
     d.text((60, 70), title, font=font(48, True), fill=BLUE_DARK)
@@ -263,13 +264,12 @@ def slides_for(lang: str) -> list[Image.Image]:
                 "",
             ),
             (
-                "Organizing institutions",
+                "Organizer and desired support",
                 [
-                    "World Association of Azerbaijani Scientists (WAAS / DAAB)",
-                    "State Committee on Diaspora Affairs of the Republic of Azerbaijan",
-                    "Ministry of Science and Education of the Republic of Azerbaijan",
-                    "Azerbaijan National Academy of Sciences",
-                    "Day-to-day delivery remains with WAAS / DAAB.",
+                    "Organizer: World Association of Azerbaijani Scientists (WAAS / DAAB).",
+                    "Desired support: State Committee for Work with Diaspora;",
+                    "Ministry of Science and Education; Azerbaijan National Academy of Sciences.",
+                    "They are not confirmed sponsors or co-organizers.",
                 ],
                 "Final rules will be confirmed in the official call.",
             ),
@@ -279,9 +279,9 @@ def slides_for(lang: str) -> list[Image.Image]:
             (
                 "Təşəbbüs",
                 [
-                    "«Çətin mövzu, aydın izah» DAAB / WAAS-a məxsus təşəbbüsdür.",
-                    "Məqsəd: çətin İKT mövzularının sadə və elmi cəhətdən düzgün izahından ibarət açıq bilik bazası.",
-                    "Əsas fəaliyyət açıq müsabiqədir; uzunömürlü nəticə rəqəmsal repozitoriyadır.",
+                    "«Mürəkkəb mövzu, aydın izah» DAAB / WAAS-a məxsus təşəbbüsdür.",
+                    "Məqsəd: mürəkkəb İKT mövzularının sadə və elmi cəhətdən düzgün izahından ibarət açıq bilik bazası.",
+                    "Əsas fəaliyyət açıq müsabiqədir; uzunömürlü nəticə rəqəmsal platformadır.",
                 ],
                 "daab-waas.com ilə uyğunlaşdırılmış işçi icmal",
             ),
@@ -315,7 +315,7 @@ def slides_for(lang: str) -> list[Image.Image]:
             (
                 "Nəticə və tanınma",
                 [
-                    "Seçilmiş işlər müəllif adları ilə DAAB / WAAS repozitoriyasında yayımlanır.",
+                    "Seçilmiş işlər müəllif adları ilə DAAB / WAAS rəqəmsal platformasında yayımlanır.",
                     "Ən yaxşı işlər diplom, sertifikat və ya nominasiya ilə tanına bilər.",
                     "Maddi mükafat fondu təsdiqlənməyib; maddi mükafat yalnız rəsmi elanda ola bilər.",
                     "Keyfiyyət nişanı: DAAB Seçilmiş mühazirə (AZ) / WAAS Selected Lecture (EN).",
@@ -323,13 +323,12 @@ def slides_for(lang: str) -> list[Image.Image]:
                 "",
             ),
             (
-                "Təşkilatçı qurumlar",
+                "Təşkilatçı və arzu olunan dəstək",
                 [
-                    "Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS)",
-                    "Azərbaycan Respublikasının Diasporla İş üzrə Dövlət Komitəsi",
-                    "Azərbaycan Respublikasının Elm və Təhsil Nazirliyi",
-                    "Azərbaycan Milli Elmlər Akademiyası",
-                    "Gündəlik icra DAAB / WAAS-dadır.",
+                    "Təşkilatçı: Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS).",
+                    "Arzu olunan dəstək: Diasporla İş üzrə Dövlət Komitəsi;",
+                    "Elm və Təhsil Nazirliyi; Azərbaycan Milli Elmlər Akademiyası.",
+                    "Onlar təsdiqlənmiş sponsor və ya həmtəşkilatçı deyil.",
                 ],
                 "Yekun qaydalar rəsmi elanda təsdiqlənəcək.",
             ),

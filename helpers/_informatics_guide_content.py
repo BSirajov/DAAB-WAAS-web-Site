@@ -239,7 +239,7 @@ def render_body(lang: str) -> str:
 <h2>{T(lang, "Bələdçidən istifadə", "How to use this guide")}</h2>
 <div class="cta-card-body">
 {p(T(lang,
-"Dünya Azərbaycanlı Alimlər Birliyinin (DAAB) bu səhifəsi «Çətin mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. Burada təhsil baxımından əhəmiyyətli və praktikada aktual olan mövzular, onların öyrənilməsindəki çətinliklər və aydın izah üçün nümunələr bir araya gətirilir.",
+"Dünya Azərbaycanlı Alimlər Birliyinin (DAAB) bu səhifəsi «Mürəkkəb mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. Burada təhsil baxımından əhəmiyyətli və praktikada aktual olan mövzular, onların öyrənilməsindəki çətinliklər və aydın izah üçün nümunələr bir araya gətirilir.",
 "This page from the World Association of Azerbaijani Scientists (WAAS / DAAB) helps participants in the “Complex Topics, Clear Explanations” competition choose an informatics topic. It brings together topics that matter in education and in practice, the difficulties of learning them, and examples that can support a clear explanation."))}
 {p(T(lang,
 "Səhifə işçi bələdçidir. Siyahı mümkün mövzuları məhdudlaşdırmır. İştirakçılar göstərilən istiqamətlərdən birini seçə və ya təhsil əhəmiyyətini əsaslandıraraq yeni mövzu təklif edə bilərlər. Materialın dəyəri auditoriyanın konkret sualına cavab verməsi və öyrənənə yeni bilik və ya bacarıq qazandırması ilə müəyyən olunur.",
@@ -323,7 +323,7 @@ def render_body(lang: str) -> str:
 <h2>{T(lang, "Mövzu seçiminin əsaslandığı mənbələr", "Evidence behind the topics")}</h2>
 <div class="cta-card-body">
 {p(T(lang,
-"Mövzuların seçimi üç mənbə qrupuna əsaslanır. Hər qrup fərqli suala cavab verir və digərlərini tamamlayır. Təhsil standartı bir mövzunun öyrədilməsinin vacibliyini göstərə bilər, lakin onun nə qədər populyar və ya çətin olduğunu birbaşa ölçmür.",
+"Mövzuların seçimi üç mənbə qrupuna əsaslanır. Hər qrup fərqli suala cavab verir və digərlərini tamamlayır. Təhsil standartı bir mövzunun öyrədilməsinin vacibliyini göstərə bilər, lakin onun nə qədər populyar və ya mürəkkəb olduğunu birbaşa ölçmür.",
 "The topic choices rest on three groups of sources. Each group answers a different question and completes the others. A curriculum standard can show that a topic should be taught; it does not by itself measure how popular or how difficult the topic is."))}
 {table(
     [
@@ -496,7 +496,7 @@ def _school_explanations(lang: str) -> str:
         group("school-thinking", T(lang, "Kompüter kimi düşünmək", "Thinking like a computer")),
         term(lang, T(lang, "Alqoritm nədir — və gündəlik məsələni addımlara necə çevirməli", "What an algorithm is — and how to turn an everyday problem into steps"),
              T(lang,
-               "<strong>Alqoritm</strong> məqsədə çatmaq üçün müəyyən ardıcıllıqla yerinə yetirilən, sonlu və aydın addımlardır. Çətin olan sözün özü deyil, gündəlik işi maşının təxmin etmədən yerinə yetirə biləcəyi addımlara çevirməkdir.",
+               "<strong>Alqoritm</strong> məqsədə çatmaq üçün müəyyən ardıcıllıqla yerinə yetirilən, sonlu və aydın addımlardır. Mürəkkəb olan sözün özü deyil, gündəlik işi maşının təxmin etmədən yerinə yetirə biləcəyi addımlara çevirməkdir.",
                "An <strong>algorithm</strong> is a finite list of clear steps, carried out in a definite order, to reach a goal. The hard part is not the word itself, but turning an everyday task into steps that a machine can follow without guessing."),
              [T(lang, "Çay dəmləmək: suyu qaynat, stəkana paket qoy, suyu tök, gözlə, paketi çıxar. Hansısa addım əskikdirsə — «nə qədər gözlə?» — alqoritm natamamdır.",
                 "To make tea: boil water, put a bag in a cup, pour the water, wait, remove the bag. If a step is missing — “wait how long?” — the algorithm is incomplete.")],
@@ -694,7 +694,7 @@ def _university_explanations(lang: str) -> str:
              sid="uni-2", num=2),
         term(lang, T(lang, "İstinadlar, göstəricilər və yaddaş idarəsi", "References, pointers and memory management"),
              T(lang,
-               "<strong>İstinad</strong> və ya <strong>göstərici</strong> dəyərin özünü yox, yerini saxlayır; dəqiq davranış dildən asılıdır. <strong>Yaddaş idarəsi</strong> həmin yerin nə vaxt yaradılıb azad olunacağına qərardır. Dolayı müraciət bir neçə ildən sonra da çətin qala bilər. <a href=\"#ref-14\">[14]</a>",
+               "<strong>İstinad</strong> və ya <strong>göstərici</strong> dəyərin özünü yox, yerini saxlayır; dəqiq davranış dildən asılıdır. <strong>Yaddaş idarəsi</strong> həmin yerin nə vaxt yaradılıb azad olunacağına qərardır. Dolayı müraciət bir neçə ildən sonra da mürəkkəb qala bilər. <a href=\"#ref-14\">[14]</a>",
                "A <strong>reference</strong> or <strong>pointer</strong> holds the location of a value, not the value itself; the exact behaviour depends on the language. <strong>Memory management</strong> is deciding when that storage is created and released. Indirection can remain difficult even after several years of study. <a href=\"#ref-14\">[14]</a>"),
              [T(lang, "İki dəyişən eyni müştəri qeydinə baxa bilər. Ünvanı hansı dəyişənlə dəyişsən, eyni qeyd dəyişir.",
                 "Two variables can point at one customer record. Updating the address through either variable changes the same record.")],
@@ -1010,7 +1010,7 @@ def _closing_sections(lang: str) -> str:
       "<strong>Object-oriented programming.</strong> Confusion commonly surrounds the difference between class and object, constructors, building objects from other objects, and the flow of execution. <a href=\"#ref-12\">[12]</a>"),
     T(lang, "<strong>Rekursiya.</strong> İç-içə çağırışların izlənməsi, çağırışların geri qayıtması və dayanma şərti çətinlik yaradır. <a href=\"#ref-13\">[13]</a>",
       "<strong>Recursion.</strong> Following nested calls, seeing results come back, and the stopping condition all cause difficulty. <a href=\"#ref-13\">[13]</a>"),
-    T(lang, "<strong>İstinadlar və göstəricilər.</strong> Dolayı müraciət, təxəllüs, görünmə sahəsi və parametr ötürülməsi bir neçə ildən sonra da çətin qala bilər. <a href=\"#ref-14\">[14]</a>",
+    T(lang, "<strong>İstinadlar və göstəricilər.</strong> Dolayı müraciət, təxəllüs, görünmə sahəsi və parametr ötürülməsi bir neçə ildən sonra da mürəkkəb qala bilər. <a href=\"#ref-14\">[14]</a>",
       "<strong>References and pointers.</strong> Indirection, aliasing, scope and parameter passing can remain difficult even after several years. <a href=\"#ref-14\">[14]</a>"),
     T(lang, "<strong>Eynizamanlılıq və paralellik.</strong> Mümkün icra ardıcıllıqlarının müxtəlifliyi səhv proqramın bəzən düzgün görünməsinə səbəb olur. <a href=\"#ref-15\">[15]</a>",
       "<strong>Concurrency and parallelism.</strong> The variety of possible execution orders can make an incorrect program sometimes look correct. <a href=\"#ref-15\">[15]</a>"),
@@ -1101,7 +1101,7 @@ def _closing_sections(lang: str) -> str:
 <h2>{T(lang, "Müsabiqənin əlaqəli səhifələri", "Related competition pages")}</h2>
 <div class="cta-card-body">
 <p class="cta-related">{T(lang,
-'Açıq dəvət <a href="complex-topics.html">Çətin mövzu, aydın izah</a> səhifəsindədir. Müsabiqənin necə təşkil olunacağına dair işçi plan <a href="complex-topics-approach.html">Müsabiqənin təşkili</a> səhifəsindədir.',
+'Açıq dəvət <a href="complex-topics.html">Mürəkkəb mövzu, aydın izah</a> səhifəsindədir. Müsabiqənin necə təşkil olunacağına dair işçi plan <a href="complex-topics-approach.html">Müsabiqənin təşkili</a> səhifəsindədir.',
 'The public invitation is on <a href="complex-topics.html">Complex Topics, Clear Explanations</a>. The working plan for how the competition is organised is on <a href="complex-topics-approach.html">Organisation of competition</a>.')}</p>
 {p(T(lang,
 "Flayer və işçi plan təsdiqlənmiş Əsasnamə deyil. Bu səhifə də mövzu seçiminə kömək edən işçi bələdçidir.",

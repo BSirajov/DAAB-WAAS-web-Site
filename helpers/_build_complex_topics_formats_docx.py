@@ -148,7 +148,7 @@ def main() -> None:
     style.font.size = Pt(11)
     style.font.color.rgb = INK
 
-    title = doc.add_heading("Çətin mövzu, aydın izah — təqdimat formatları", 0)
+    title = doc.add_heading("Mürəkkəb mövzu, aydın izah — təqdimat formatları", 0)
     for run in title.runs:
         run.font.color.rgb = NAVY
     sub = doc.add_paragraph()

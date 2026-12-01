@@ -157,7 +157,7 @@ def _complex_topics_link(lang: str) -> str:
         desc = "Making difficult subjects understandable"
     else:
         title = "📘 Müsabiqə"
-        desc = "Çətin mövzuların aydın və sadə izahı"
+        desc = "Mürəkkəb mövzuların aydın və sadə izahı"
     return (
         '<a class="nav-dropdown-link nav-dropdown-link--forum-year" role="menuitem" href="complex-topics.html" data-nav-id="complex-topics">'
         + f'<span class="nav-dropdown-link-title">{title}</span>'

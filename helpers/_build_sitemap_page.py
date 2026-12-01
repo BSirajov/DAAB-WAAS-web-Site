@@ -354,7 +354,7 @@ COPY = {
             "activities": "Yeniliklər və 2024–2026 fəaliyyət nəticələri",
             "forum-2024": "Proqram, nitqlər, qalereyalar və nəticələr",
             "forum-2026": "Gələcək forumun konsepsiyası və hazırlıq istiqaməti",
-            "complex-topics": "Çətin mövzuları aydın və sadə izahı",
+            "complex-topics": "Mürəkkəb mövzuları aydın və sadə izahı",
             "scientists": "Alimlər kataloqu və akademik profillər",
             "membership": "Üzvlüyün dəyəri, müraciət və dəvət",
             "sponsorship": "Sponsorluq, ianə və tərəfdaşlıq",

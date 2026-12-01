@@ -788,7 +788,7 @@ $bodyLabels = $isAz
     ];
 
 $body = ($isAz
-    ? "Yeni müraciət: Çətin mövzu, aydın izah\n\n"
+    ? "Yeni müraciət: Mürəkkəb mövzu, aydın izah\n\n"
     : "New application: Complex Topics, Clear Explanations\n\n");
 foreach ($bodyLabels as $key => $label) {
     $line = daab_ct_line($label, $fields[$key] ?? '');
@@ -803,7 +803,7 @@ if (!daab_claim_mail_send($mailOnceKey)) {
     exit;
 }
 
-$subjectPrefix = $isAz ? 'DAAB Çətin mövzu, aydın izah' : 'WAAS Complex Topics, Clear Explanations';
+$subjectPrefix = $isAz ? 'DAAB Mürəkkəb mövzu, aydın izah' : 'WAAS Complex Topics, Clear Explanations';
 $subject = $subjectPrefix . ' — ' . $title;
 $to = 'info@daab-waas.com';
 $fromName = $isAz ? 'DAAB' : 'WAAS';

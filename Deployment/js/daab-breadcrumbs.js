@@ -347,7 +347,7 @@
         forum2026Year: "II Forum",
         forum2026Register: "Qeydiyyat",
         forums: "Layihələr",
-        complexTopics: "Çətin mövzu, aydın izah",
+        complexTopics: "Mürəkkəb mövzu, aydın izah",
         complexTopicsApproach: "Müsabiqənin təşkili",
         complexTopicsInformatics: "Mövzu seçimi üzrə bələdçi",
         complexTopicsPresentation: "Təqdimat"
@@ -386,7 +386,7 @@
         forum2026Year: "II Forum",
         forum2026Register: "Qeydiyyat",
         forums: "Layihələr",
-        complexTopics: "Çətin mövzu, aydın izah",
+        complexTopics: "Mürəkkəb mövzu, aydın izah",
         complexTopicsApproach: "Müsabiqənin təşkili",
         complexTopicsInformatics: "Mövzu seçimi üzrə bələdçi",
         complexTopicsPresentation: "Təqdimat",

@@ -125,7 +125,7 @@ def add_title_page(document: Document) -> None:
     sub.alignment = WD_ALIGN_PARAGRAPH.CENTER
     rs = sub.add_run(
         "İnteqrasiya olunmuş bələdçi\n"
-        "«Çətin mövzu, aydın izah» müsabiqəsi üçün mövzu seçimi"
+        "«Mürəkkəb mövzu, aydın izah» müsabiqəsi üçün mövzu seçimi"
     )
     rs.font.size = Pt(13)
     rs.font.italic = True
@@ -229,7 +229,7 @@ def write_intro(document: Document) -> None:
     p(
         document,
         "Dünya Azərbaycanlı Alimlər Birliyinin (DAAB) bu bələdçisi "
-        "«Çətin mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. "
+        "«Mürəkkəb mövzu, aydın izah» müsabiqəsinin iştirakçılarına informatika mövzusu seçməkdə kömək edir. "
         "Burada təhsil baxımından əhəmiyyətli və praktikada aktual olan mövzular, "
         "onların öyrənilməsindəki çətinliklər və aydın izah üçün nümunələr bir araya gətirilir.",
     )
@@ -390,7 +390,7 @@ def write_sources(document: Document) -> None:
         document,
         "Mövzuların seçimi üç mənbə qrupuna əsaslanır. Hər qrup fərqli suala cavab verir "
         "və digərlərini tamamlayır. Təhsil standartı bir mövzunun öyrədilməsinin vacibliyini "
-        "göstərə bilər, lakin onun nə qədər populyar və ya çətin olduğunu birbaşa ölçmür. "
+        "göstərə bilər, lakin onun nə qədər populyar və ya mürəkkəb olduğunu birbaşa ölçmür. "
         "Sorğular və platforma hesabatları praktik marağı göstərir. Tədris tədqiqatları isə "
         "öyrənənlərin hansı anlayışlarda çətinlik çəkdiyini müəyyənləşdirməyə kömək edir.",
     )
@@ -860,7 +860,7 @@ def write_school(document: Document) -> None:
     p(
         document,
         "**Alqoritm** məqsədə çatmaq üçün müəyyən ardıcıllıqla yerinə yetirilən, sonlu və "
-        "aydın addımlardır. Çətin olan sözün özü deyil, gündəlik işi maşının təxmin etmədən "
+        "aydın addımlardır. Mürəkkəb olan sözün özü deyil, gündəlik işi maşının təxmin etmədən "
         "yerinə yetirə biləcəyi addımlara çevirməkdir.",
     )
     example_box(
@@ -1760,7 +1760,7 @@ def write_difficult(document: Document) -> None:
             "dayanma şərti çətinlik yaradır. Xətti olmayan icranı vizuallaşdırmaq xüsusilə "
             "çətindir. [13]",
             "**İstinadlar və göstəricilər.** Dolayı müraciət, təxəllüs, görünmə sahəsi və "
-            "parametr ötürülməsi bir neçə illik təhsildən sonra da çətin qala bilər. [14]",
+            "parametr ötürülməsi bir neçə illik təhsildən sonra da mürəkkəb qala bilər. [14]",
             "**Eynizamanlılıq və paralellik.** Mümkün icra ardıcıllıqlarının müxtəlifliyi "
             "səhv proqramın bəzən düzgün görünməsinə səbəb olur; yarış və sinxronlaşdırmanı "
             "mühakimə etmək ona görə çətindir. [15]",
@@ -1896,7 +1896,7 @@ def write_related(document: Document) -> None:
     bullets(
         document,
         [
-            f"Açıq dəvət: [Çətin mövzu, aydın izah]({SITE_AZ}/complex-topics.html)",
+            f"Açıq dəvət: [Mürəkkəb mövzu, aydın izah]({SITE_AZ}/complex-topics.html)",
             f"İşçi plan: [Müsabiqənin təşkili]({SITE_AZ}/complex-topics-approach.html)",
             f"Mövzu bələdçisinin veb nüsxəsi: [İnformatika mövzuları]({SITE_AZ}/complex-topics-informatics.html)",
             f"Qısa səsli təqdimat: [Təqdimat]({SITE_AZ}/complex-topics-presentation.html)",

@@ -268,7 +268,7 @@ def update_panel(html_text: str, lang: str) -> str:
         )
     else:
         old = (
-            "Çətin İKT mövzularının sadə və elmi cəhətdən düzgün izahı üzrə açıq müsabiqə — "
+            "Mürəkkəb İKT mövzularının sadə və elmi cəhətdən düzgün izahı üzrə açıq müsabiqə — "
             "məqalə, video, təqdimat və ya tədris paketi."
         )
         new = (
