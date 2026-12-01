@@ -41,7 +41,7 @@
 
   function loadSubtitles() {
     if (CACHE) return Promise.resolve(CACHE);
-    var url = assetRoot() + "i18n/page-subtitles.json?v=20261201-2028-8b73c0daa7a5";
+    var url = assetRoot() + "i18n/page-subtitles.json?v=20261201-2301-a6d83b019e13";
     return fetch(url)
       .then(function (res) {
         if (!res.ok) throw new Error("page-subtitles.json " + res.status);

@@ -603,8 +603,8 @@
     if (I18N && I18N.loadSearchIndex) {
       return I18N.loadSearchIndex();
     }
-    INDEX_URL = INDEX_URL || assetRoot() + "i18n/search-index.json?v=20261201-2028-8b73c0daa7a5";
-    return fetch(INDEX_URL + "?v=20261201-2028-8b73c0daa7a5").then(function (res) {
+    INDEX_URL = INDEX_URL || assetRoot() + "i18n/search-index.json?v=20261201-2301-a6d83b019e13";
+    return fetch(INDEX_URL + "?v=20261201-2301-a6d83b019e13").then(function (res) {
       if (!res.ok) throw new Error("search index");
       return res.json();
     });

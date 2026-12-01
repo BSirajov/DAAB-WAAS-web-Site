@@ -645,7 +645,7 @@
     var lang = document.documentElement.getAttribute("data-daab-lang");
     if (lang !== "en") lang = "az";
     var isEn = lang === "en";
-    var imgSrc = root + "images/qr/home-" + (isEn ? "en" : "az") + ".webp?v=20261201-2028-8b73c0daa7a5";
+    var imgSrc = root + "images/qr/home-" + (isEn ? "en" : "az") + ".webp?v=20261201-2301-a6d83b019e13";
     var href = isEn ? "https://daab-waas.com/en/" : "https://daab-waas.com/az/";
     var label = isEn
       ? "QR code for the WAAS home page — daab-waas.com"
