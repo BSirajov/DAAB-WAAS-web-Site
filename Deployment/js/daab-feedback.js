@@ -772,7 +772,7 @@
         if (!stillFlagged) clearWarnings();
       });
     });
-    fetch(assetRoot() + "i18n/feedback-language.json?v=20261201-1135")
+    fetch(assetRoot() + "i18n/feedback-language.json?v=20261201-2028-8b73c0daa7a5")
       .then(function (res) {
         if (!res.ok) throw new Error("lexicon");
         return res.json();

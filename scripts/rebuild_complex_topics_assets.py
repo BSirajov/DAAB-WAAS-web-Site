@@ -1,368 +1,169 @@
-#!/usr/bin/env python3
-"""Rebuild Complex Topics flyer PNG/PDF assets from the current HTML rules."""
+"""Generate searchable PDFs and infographics from the reviewed competition pages.
 
+No Word draft, duplicate rule list, or existing Deployment/ copy is used.
+"""
 from __future__ import annotations
 
+import argparse
+import html
+import sys
+import tempfile
 from pathlib import Path
+from urllib.parse import urljoin
 
+from bs4 import BeautifulSoup
 from PIL import Image, ImageDraw, ImageFont
+import pymupdf
 
-ROOT = Path(r"C:\dev\daab-waas-web-site")
-FONT = Path(r"C:\Windows\Fonts\arial.ttf")
-FONT_BD = Path(r"C:\Windows\Fonts\arialbd.ttf")
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "helpers"))
+from _competition_pages import atomic_write, render_page  # noqa: E402
 
-INK = (8, 38, 59)
-BLUE = (0, 105, 180)
-BLUE_DARK = (11, 58, 99)
-TEAL = (20, 120, 110)
-GREEN = (34, 120, 80)
-ORANGE = (180, 100, 40)
-BG = (245, 248, 251)
-WHITE = (255, 255, 255)
-MUTED = (70, 90, 110)
-LINE = (210, 220, 230)
+SECTIONS = ("purpose", "who", "topics", "what", "criterion", "judging", "outcome", "apply", "rights")
+ASSET_DIR = "competition/complex_topics_clear_explanations"
 
 
-def font(size: int, bold: bool = False) -> ImageFont.FreeTypeFont:
-    return ImageFont.truetype(str(FONT_BD if bold else FONT), size)
+def font_pair() -> tuple[Path, Path]:
+    for regular, bold in (
+        ("C:/Windows/Fonts/segoeui.ttf", "C:/Windows/Fonts/segoeuib.ttf"),
+        ("C:/Windows/Fonts/calibri.ttf", "C:/Windows/Fonts/calibrib.ttf"),
+        ("/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        ("/usr/share/fonts/truetype/liberation2/LiberationSans-Regular.ttf", "/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+    ):
+        if Path(regular).is_file() and Path(bold).is_file():
+            return Path(regular), Path(bold)
+    raise RuntimeError("Install Segoe UI, Calibri, DejaVu Sans, or Liberation Sans for Azerbaijani text")
 
 
-def wrap(draw: ImageDraw.ImageDraw, text: str, fnt: ImageFont.ImageFont, max_w: int) -> list[str]:
-    words = text.split()
-    lines: list[str] = []
-    cur = ""
-    for w in words:
-        trial = f"{cur} {w}".strip()
-        if draw.textlength(trial, font=fnt) <= max_w:
-            cur = trial
+def pdf_bytes(soup: BeautifulSoup, lang: str) -> bytes:
+    regular, bold = font_pair()
+    url = f"https://www.daab-waas.com/{lang}/complex-topics.html"
+    title = soup.h1.get_text(" ", strip=True)
+    stage = soup.select_one("[data-competition-stage]").get_text(" ", strip=True)
+    parts = [f"<h1>{html.escape(title)}</h1><p class='notice'>{html.escape(stage)}</p>"]
+    for sid in SECTIONS:
+        section = soup.find(id=sid)
+        if section is None:
+            raise ValueError(f"Missing PDF section: {lang}/{sid}")
+        for node in section.select("button, script, style"):
+            node.decompose()
+        section.attrs = {}
+        for anchor in section.select("a[href]"):
+            anchor["href"] = urljoin(url, anchor["href"])
+        parts.append(str(section))
+    parts.append(f"<p>{html.escape(url)}</p>")
+    css = f"""@font-face{{font-family:Competition;src:url({regular.name});}}
+    @font-face{{font-family:Competition;src:url({bold.name});font-weight:bold;}}
+    body{{font-family:Competition;font-size:11pt;line-height:1.35;color:#0b2545}}
+    h1{{font-size:23pt;color:#0b3a63}} h2{{font-size:16pt;page-break-after:avoid}}
+    h3{{font-size:13pt;page-break-after:avoid}} p{{margin:0 0 9pt}}
+    table{{border-collapse:collapse;width:100%;font-size:10pt}}
+    td,th{{border:0.5pt solid #d9d9d9;padding:5pt;text-align:left}}
+    .notice{{font-weight:bold}} a{{color:#0069b4}}"""
+    story = pymupdf.Story(html="<html><body>" + "".join(parts) + "</body></html>",
+                         user_css=css, archive=pymupdf.Archive(str(regular.parent)))
+    with tempfile.TemporaryDirectory(prefix="daab-pdf-") as tmp:
+        path = Path(tmp) / "presentation.pdf"
+        writer = pymupdf.DocumentWriter(str(path))
+        try:
+            more = True
+            count = 0
+            while more:
+                device = writer.begin_page(pymupdf.paper_rect("a4"))
+                more, _ = story.place(pymupdf.Rect(48, 48, 547, 790))
+                story.draw(device)
+                writer.end_page()
+                count += 1
+                if count > 40:
+                    raise ValueError("PDF did not finish within 40 pages")
+        finally:
+            writer.close()
+            # MuPDF can retain its Windows file handle until disposal.
+            device = None
+            writer = None
+        with pymupdf.open(path) as document:
+            text = "".join(page.get_text() for page in document)
+            if len(text) < 8000 or "\ufffd" in text:
+                raise ValueError("PDF text layer is missing or damaged")
+            if lang == "az" and ("Azərbaycan" not in text or text.count("ə") < 50):
+                raise ValueError("The PDF font did not preserve Azerbaijani Unicode characters")
+        return path.read_bytes()
+
+
+def wrapped(draw, xy, text, font, width, fill, spacing=7):
+    lines = []
+    line = ""
+    for word in text.split():
+        candidate = (line + " " + word).strip()
+        if line and draw.textlength(candidate, font=font) > width:
+            lines.append(line)
+            line = word
         else:
-            if cur:
-                lines.append(cur)
-            cur = w
-    if cur:
-        lines.append(cur)
-    return lines or [""]
-
-
-def draw_wrapped(draw, xy, text, fnt, fill, max_w, line_gap=6):
+            line = candidate
+    if line:
+        lines.append(line)
     x, y = xy
-    for line in wrap(draw, text, fnt, max_w):
-        draw.text((x, y), line, font=fnt, fill=fill)
-        y += int(fnt.size + line_gap)
+    for line in lines:
+        draw.text((x, y), line, font=font, fill=fill)
+        y += font.size + spacing
     return y
 
 
-def card(draw, box, fill=WHITE, outline=LINE, radius=18):
-    draw.rounded_rectangle(box, radius=radius, fill=fill, outline=outline, width=2)
+def infographic(soup: BeautifulSoup, lang: str) -> Image.Image:
+    regular, bold = font_pair()
+    f = lambda size, heavy=False: ImageFont.truetype(str(bold if heavy else regular), size)
+    image = Image.new("RGB", (1600, 1160), "#f5f8fb")
+    draw = ImageDraw.Draw(image)
+    draw.rectangle((0, 0, 1600, 210), fill="#0b3a63")
+    title = soup.h1.get_text(" ", strip=True)
+    stage = soup.select_one("[data-competition-stage]").get_text(" ", strip=True)
+    wrapped(draw, (44, 24), title, f(34, True), 1500, "white")
+    wrapped(draw, (44, 85), stage, f(22), 1500, "white")
+    titles = soup.select(".ct-formats .ct-topic-title")
+    descriptions = soup.select(".ct-formats .ct-topic-desc")
+    if len(titles) != 9 or len(descriptions) != 9:
+        raise ValueError("Expected nine reviewed format descriptions")
+    for index, (name, description) in enumerate(zip(titles, descriptions)):
+        x = 40 + (index % 2) * 780
+        y = 235 + (index // 2) * 155
+        draw.rounded_rectangle((x, y, x + 740, y + 140), radius=14, fill="white", outline="#cbd9e7", width=2)
+        end = wrapped(draw, (x + 20, y + 15), name.get_text(" ", strip=True), f(25, True), 700, "#0b3a63")
+        end = wrapped(draw, (x + 20, end + 3), description.get_text(" ", strip=True), f(20), 700, "#17334e", spacing=5)
+        if end > y + 138:
+            raise ValueError(f"Infographic text exceeds its card: {lang}/{index}")
+    owner = ("Təşkilatçı: Dünya Azərbaycanlı Alimlər Birliyi (DAAB)" if lang == "az"
+             else "Organizer: World Association of Azerbaijani Scientists (WAAS)")
+    wrapped(draw, (44, 1035), owner, f(22, True), 1500, "#0b3a63")
+    wrapped(draw, (44, 1080), f"https://www.daab-waas.com/{lang}/complex-topics.html", f(22), 1500, "#17334e")
+    return image
 
 
-def pill(draw, xy, text, fnt, bg, fg=WHITE, pad_x=14, pad_y=8):
-    x, y = xy
-    tw = draw.textlength(text, font=fnt)
-    w, h = tw + pad_x * 2, fnt.size + pad_y * 2
-    draw.rounded_rectangle((x, y, x + w, y + h), radius=h // 2, fill=bg)
-    draw.text((x + pad_x, y + pad_y - 2), text, font=fnt, fill=fg)
-    return x + w + 10, y
-
-
-def make_infographic(lang: str) -> Image.Image:
-    W, H = 1600, 1000
-    img = Image.new("RGB", (W, H), BG)
-    d = ImageDraw.Draw(img)
-
-    # header bar
-    d.rectangle((0, 0, W, 110), fill=BLUE_DARK)
-    title_en = "Complex Topics, Clear Explanations"
-    title_az = "Mürəkkəb mövzu, aydın izah"
-    title = title_en if lang == "en" else title_az
-    sub = (
-        "WAAS / DAAB open competition overview"
-        if lang == "en"
-        else "DAAB / WAAS açıq müsabiqə icmalı"
-    )
-    d.text((48, 28), title, font=font(36, True), fill=WHITE)
-    d.text((48, 74), sub, font=font(20), fill=(200, 220, 235))
-
-    # left: formats
-    card(d, (40, 130, 760, 720))
-    left_title = "Nine submission formats" if lang == "en" else "Doqquz təqdimat formatı"
-    d.text((60, 150), left_title, font=font(26, True), fill=BLUE_DARK)
-    formats_en = [
-        "Article — about 2,000–5,000 words",
-        "Video lecture — about 8–20 minutes",
-        "Presentation — about 15–30 slides",
-        "Teaching pack — volume to be agreed",
-        "Educational cartoon — volume to be agreed",
-        "Animation — volume to be agreed",
-        "Comic — volume to be agreed",
-        "Infographic — volume to be agreed",
-        "Interactive material — volume to be agreed",
-    ]
-    formats_az = [
-        "Məqalə — təxminən 2 000–5 000 söz",
-        "Videomühazirə — təxminən 8–20 dəqiqə",
-        "Təqdimat — təxminən 15–30 slayd",
-        "Tədris paketi — həcm ayrıca razılaşdırılır",
-        "Tədris cizgi filmi — həcm ayrıca razılaşdırılır",
-        "Animasiya — həcm ayrıca razılaşdırılır",
-        "Komiks — həcm ayrıca razılaşdırılır",
-        "İnfoqrafika — həcm ayrıca razılaşdırılır",
-        "İnteraktiv material — həcm ayrıca razılaşdırılır",
-    ]
-    y = 200
-    for item in formats_en if lang == "en" else formats_az:
-        d.ellipse((68, y + 8, 80, y + 20), fill=BLUE)
-        draw_wrapped(d, (95, y), item, font(20), INK, 620)
-        y += 40
-
-    note = (
-        "One format or a combination. Ranges are recommendations, not fixed limits."
-        if lang == "en"
-        else "Bir format və ya birləşmə. Həcmlər tövsiyədir, sabit limit deyil."
-    )
-    draw_wrapped(d, (60, 670), note, font(18), MUTED, 660)
-
-    # right: outcome + process
-    card(d, (800, 130, 1560, 520))
-    out_t = "Outcome" if lang == "en" else "Nəticə"
-    d.text((820, 150), out_t, font=font(26, True), fill=BLUE_DARK)
-    out_body = (
-        "Selected works are published in the WAAS / DAAB digital repository. "
-        "The best works may receive recognition (diplomas, certificates, nominations). "
-        "No material prize fund has been set aside; any material awards appear only if confirmed in the official call. "
-        "Quality badge: WAAS Selected Lecture (EN) / DAAB Seçilmiş mühazirə (AZ)."
-        if lang == "en"
-        else "Seçilmiş işlər DAAB / WAAS rəqəmsal platformasında yayımlanır. "
-        "Ən yaxşı işlər tanına bilər (diplom, sertifikat, nominasiya). "
-        "Maddi mükafat fondu ayrılmayıb; maddi mükafat yalnız rəsmi elanda təsdiqlənərsə olur. "
-        "Keyfiyyət nişanı: DAAB Seçilmiş mühazirə (AZ) / WAAS Selected Lecture (EN)."
-    )
-    draw_wrapped(d, (820, 200), out_body, font(20), INK, 700)
-
-    card(d, (800, 540, 1560, 720))
-    proc_t = "How entries are judged" if lang == "en" else "İşlər necə qiymətləndirilir"
-    d.text((820, 560), proc_t, font=font(26, True), fill=BLUE_DARK)
-    steps = (
-        ["1. Technical check", "2. Dual expert review", "3. Shortlist / final talk", "4. Publication & recognition"]
-        if lang == "en"
-        else ["1. Texniki yoxlama", "2. İkili ekspert rəyi", "3. Qısa siyahı / final", "4. Yayım və tanınma"]
-    )
-    x, y_pill = 820, 615
-    for i, s in enumerate(steps):
-        if i == 2:
-            x, y_pill = 820, 665
-        color = BLUE if i in (0, 3) else TEAL
-        x, _ = pill(d, (x, y_pill), s, font(16, True), color)
-
-    # organizer + desired support
-    card(d, (40, 740, W - 40, 960), fill=WHITE)
-    org_t = "Organizer" if lang == "en" else "Təşkilatçı"
-    d.text((60, 755), org_t, font=font(24, True), fill=BLUE_DARK)
-    organizer = (
-        "World Association of Azerbaijani Scientists (WAAS / DAAB)"
-        if lang == "en"
-        else "Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS)"
-    )
-    d.rectangle((60, 792, 72, 804), fill=GREEN)
-    d.text((85, 786), organizer, font=font(18), fill=INK)
-
-    support_t = "Desired support" if lang == "en" else "Arzu olunan dəstək"
-    d.text((60, 825), support_t, font=font(22, True), fill=BLUE_DARK)
-    support_en = [
-        "State Committee for Work with Diaspora of the Republic of Azerbaijan",
-        "Ministry of Science and Education of the Republic of Azerbaijan",
-        "Azerbaijan National Academy of Sciences",
-    ]
-    support_az = [
-        "Azərbaycan Respublikasının Diasporla İş üzrə Dövlət Komitəsi",
-        "Azərbaycan Respublikasının Elm və Təhsil Nazirliyi",
-        "Azərbaycan Milli Elmlər Akademiyası",
-    ]
-    y = 858
-    for item in support_en if lang == "en" else support_az:
-        d.rectangle((60, y + 6, 72, y + 18), fill=TEAL)
-        d.text((85, y), item, font=font(17), fill=INK)
-        y += 28
-    foot = (
-        "Support is desired; these institutions are not confirmed sponsors or co-organizers. "
-        "Official call confirms the final rules."
-        if lang == "en"
-        else "Dəstək arzu olunandır; bu qurumlar təsdiqlənmiş sponsor və ya həmtəşkilatçı deyil. "
-        "Yekun qaydalar rəsmi elanda təsdiqlənir."
-    )
-    draw_wrapped(d, (60, 940), foot, font(16), MUTED, W - 140)
-    return img
-
-
-def make_slide(lang: str, page: int, total: int, title: str, bullets: list[str], footer: str) -> Image.Image:
-    W, H = 1920, 1080
-    img = Image.new("RGB", (W, H), WHITE)
-    d = ImageDraw.Draw(img)
-    d.rectangle((0, 0, W, 16), fill=BLUE)
-    d.rectangle((0, H - 70, W, H), fill=BLUE_DARK)
-    brand = "WAAS / DAAB — Complex Topics, Clear Explanations" if lang == "en" else "DAAB / WAAS — Mürəkkəb mövzu, aydın izah"
-    d.text((60, H - 48), brand, font=font(22), fill=WHITE)
-    d.text((W - 160, H - 48), f"{page}/{total}", font=font(22), fill=WHITE)
-    d.text((60, 70), title, font=font(48, True), fill=BLUE_DARK)
-    d.line((60, 140, 520, 140), fill=BLUE, width=4)
-    y = 180
-    for b in bullets:
-        d.ellipse((70, y + 14, 88, y + 32), fill=TEAL)
-        y = draw_wrapped(d, (110, y), b, font(30), INK, W - 220, line_gap=10) + 18
-    if footer:
-        draw_wrapped(d, (60, H - 160), footer, font(22), MUTED, W - 120)
-    return img
-
-
-def slides_for(lang: str) -> list[Image.Image]:
-    if lang == "en":
-        content = [
-            (
-                "The initiative",
-                [
-                    "Complex Topics, Clear Explanations belongs to WAAS / DAAB.",
-                    "It builds an open knowledge base of clear, scientifically accurate ICT explanations.",
-                    "Core activity: an open competition; lasting result: a digital repository.",
-                ],
-                "Working overview aligned with daab-waas.com",
-            ),
-            (
-                "Who may take part",
-                [
-                    "School pupils, students, teachers, lecturers, scientists, IT professionals and others.",
-                    "Individual entries or recommended teams of two or three.",
-                    "Opening model aimed at Azerbaijan and the diaspora; Azerbaijani and English accepted.",
-                ],
-                "",
-            ),
-            (
-                "What is submitted",
-                [
-                    "One format or a combination of nine: Article, Video lecture, Presentation, Teaching pack,",
-                    "Educational cartoon, Animation, Comic, Infographic, Interactive material.",
-                    "Recommended ranges (not fixed limits): article 2,000–5,000 words; video 8–20 min; slides 15–30.",
-                ],
-                "",
-            ),
-            (
-                "Main criterion and judging",
-                [
-                    "Simplicity and scientific accuracy for every format.",
-                    "Planned path: technical check → dual expert review → shortlist / final talk → selection.",
-                    "Proposed working score sheet totals 100 points; clarity and science carry the highest weights.",
-                ],
-                "",
-            ),
-            (
-                "Outcome and recognition",
-                [
-                    "Selected works are published, with authors named, in the WAAS / DAAB repository.",
-                    "Best works may receive recognition such as diplomas, certificates or nominations.",
-                    "No material prize fund is confirmed; any material awards appear only in the official call.",
-                    "Quality badge: WAAS Selected Lecture (EN) / DAAB Seçilmiş mühazirə (AZ).",
-                ],
-                "",
-            ),
-            (
-                "Organizer and desired support",
-                [
-                    "Organizer: World Association of Azerbaijani Scientists (WAAS / DAAB).",
-                    "Desired support: State Committee for Work with Diaspora;",
-                    "Ministry of Science and Education; Azerbaijan National Academy of Sciences.",
-                    "They are not confirmed sponsors or co-organizers.",
-                ],
-                "Final rules will be confirmed in the official call.",
-            ),
-        ]
-    else:
-        content = [
-            (
-                "Təşəbbüs",
-                [
-                    "«Mürəkkəb mövzu, aydın izah» DAAB / WAAS-a məxsus təşəbbüsdür.",
-                    "Məqsəd: mürəkkəb İKT mövzularının sadə və elmi cəhətdən düzgün izahından ibarət açıq bilik bazası.",
-                    "Əsas fəaliyyət açıq müsabiqədir; uzunömürlü nəticə rəqəmsal platformadır.",
-                ],
-                "daab-waas.com ilə uyğunlaşdırılmış işçi icmal",
-            ),
-            (
-                "Kimlər iştirak edə bilər",
-                [
-                    "Şagirdlər, tələbələr, müəllimlər, alimlər, İT mütəxəssisləri və digərləri.",
-                    "Fərdi və ya tövsiyə olunan 2–3 nəfərlik komanda.",
-                    "Başlanğıc model Azərbaycan və diaspora auditoriyasına yönəlir; Azərbaycan və ingilis dilləri qəbul olunur.",
-                ],
-                "",
-            ),
-            (
-                "Nə təqdim edilir",
-                [
-                    "Doqquz formatdan biri və ya birləşmə: Məqalə, Videomühazirə, Təqdimat, Tədris paketi,",
-                    "Tədris cizgi filmi, Animasiya, Komiks, İnfoqrafika, İnteraktiv material.",
-                    "Tövsiyə həcmlər (sabit limit deyil): məqalə 2 000–5 000 söz; video 8–20 dəq; təqdimat 15–30 slayd.",
-                ],
-                "",
-            ),
-            (
-                "Əsas meyar və qiymətləndirmə",
-                [
-                    "Bütün formatlar üçün sadəlik və elmi dəqiqlik.",
-                    "Planlaşdırılan yol: texniki yoxlama → ikili ekspert rəyi → qısa siyahı / final → seçim.",
-                    "İşçi bal vərəqi 100 baldır; aydın izah və elmi düzgünlük ən yüksək çəkiyə malikdir.",
-                ],
-                "",
-            ),
-            (
-                "Nəticə və tanınma",
-                [
-                    "Seçilmiş işlər müəllif adları ilə DAAB / WAAS rəqəmsal platformasında yayımlanır.",
-                    "Ən yaxşı işlər diplom, sertifikat və ya nominasiya ilə tanına bilər.",
-                    "Maddi mükafat fondu təsdiqlənməyib; maddi mükafat yalnız rəsmi elanda ola bilər.",
-                    "Keyfiyyət nişanı: DAAB Seçilmiş mühazirə (AZ) / WAAS Selected Lecture (EN).",
-                ],
-                "",
-            ),
-            (
-                "Təşkilatçı və arzu olunan dəstək",
-                [
-                    "Təşkilatçı: Dünya Azərbaycanlı Alimlər Birliyi (DAAB / WAAS).",
-                    "Arzu olunan dəstək: Diasporla İş üzrə Dövlət Komitəsi;",
-                    "Elm və Təhsil Nazirliyi; Azərbaycan Milli Elmlər Akademiyası.",
-                    "Onlar təsdiqlənmiş sponsor və ya həmtəşkilatçı deyil.",
-                ],
-                "Yekun qaydalar rəsmi elanda təsdiqlənəcək.",
-            ),
-        ]
-    total = len(content)
-    return [make_slide(lang, i + 1, total, t, b, f) for i, (t, b, f) in enumerate(content)]
-
-
-def save_png(img: Image.Image, path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    img.save(path, format="PNG", optimize=True)
-
-
-def save_pdf(images: list[Image.Image], path: Path) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    rgb = [im.convert("RGB") for im in images]
-    rgb[0].save(path, "PDF", save_all=True, append_images=rgb[1:], resolution=150.0)
+def build_assets(root: Path = ROOT, output: Path | None = None) -> None:
+    output = output or root
+    pending = []
+    with tempfile.TemporaryDirectory(prefix="daab-media-") as tmp:
+        for lang in ("az", "en"):
+            # Read the actual regenerated page and verify it is the reviewed version.
+            data = (root / lang / "complex-topics.html").read_bytes()
+            if data != render_page("complex-topics", lang, root):
+                raise ValueError(f"Regenerate {lang}/complex-topics.html before rebuilding media")
+            soup = BeautifulSoup(data, "html.parser")
+            png = Path(tmp) / f"{lang}.png"
+            infographic(soup, lang).save(png, "PNG", optimize=True)
+            dest = output / lang / ASSET_DIR
+            pending.extend(((dest / "ICT_Competition_Guide_Infographic.png", png.read_bytes()),
+                            (dest / "Complex_topic_simple_explanation.pdf", pdf_bytes(soup, lang))))
+    for path, data in pending:
+        atomic_write(path, data)
+        print("generated", path)
 
 
 def main() -> None:
-    targets = [
-        ROOT / "en" / "competition" / "complex_topics_clear_explanations",
-        ROOT / "az" / "competition" / "complex_topics_clear_explanations",
-        ROOT / "Deployment" / "en" / "competition" / "complex_topics_clear_explanations",
-        ROOT / "Deployment" / "az" / "competition" / "complex_topics_clear_explanations",
-    ]
-    for dest in targets:
-        lang = "en" if "\\en\\" in str(dest) or "/en/" in str(dest).replace("\\", "/") else "az"
-        # detect lang from path parts
-        lang = "en" if dest.parts[-3] == "en" else "az"
-        print("Building", lang, "->", dest)
-        save_png(make_infographic(lang), dest / "ICT_Competition_Guide_Infographic.png")
-        save_pdf(slides_for(lang), dest / "Complex_topic_simple_explanation.pdf")
-    print("Done.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=ROOT)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    build_assets(args.root.resolve(), args.output.resolve() if args.output else None)
 
 
 if __name__ == "__main__":

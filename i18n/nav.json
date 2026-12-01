@@ -160,11 +160,6 @@
               "descKey": "complexTopicsDesc"
             },
             {
-              "id": "complex-topics-approach",
-              "labelKey": "complexTopicsApproach",
-              "descKey": "complexTopicsApproachDesc"
-            },
-            {
               "id": "complex-topics-informatics",
               "labelKey": "complexTopicsInformatics",
               "descKey": "complexTopicsInformaticsDesc"
@@ -173,6 +168,11 @@
               "id": "complex-topics-apply",
               "labelKey": "complexTopicsApply",
               "descKey": "complexTopicsApplyDesc"
+            },
+            {
+              "id": "complex-topics-approach",
+              "labelKey": "complexTopicsApproach",
+              "descKey": "complexTopicsApproachDesc"
             }
           ]
         }

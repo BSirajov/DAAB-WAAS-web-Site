@@ -1,12 +1,9 @@
 #!/usr/bin/env python3
-"""Build a production-ready /Deployment folder from the repo (respects .deployignore).
+"""Prepare, verify, archive, and safely replace the complete Deployment runtime.
 
-Run from repository root:
-    python helpers/_build_deployment_folder.py
-    python helpers/_build_deployment_folder.py --include-images   # full copy incl. images/
-
-Always copies images/ and Books/ into Deployment/. Production is wiped and
-replaced from this folder, so the package must contain every file the site needs.
+Use this command for every manual Hostinger release. The previous package is
+retained, source pages are not stamped in place, and only the verified runtime
+ZIP is uploaded. See README.md for the single publishing process.
 """
 from __future__ import annotations
 
@@ -50,9 +47,12 @@ HARD_EXCLUDES = {
     ".vscode",
     ".github",
     "__pycache__",
+    "releases",
+    "tmp",
+    ".deployment-backups",
 }
 
-EXTRA_FILE_GLOBS = ("*.zip", "*.docx", "*.tmp", "~$*", "*.pyc", "*.pyo")
+EXTRA_FILE_GLOBS = ("*.zip", "*.docx", "*.tmp", "~$*", "*.pyc", "*.pyo", "*.example.*", ".env*", ".htpasswd", "*.pem", "*.key")
 EXTRA_DIR_NAMES = {".git", "__pycache__", "node_modules"}
 
 # Scientist CV trees stay in the repo. Exclude the whole directories
@@ -114,6 +114,8 @@ def should_exclude(
         return True
     parts = rel_posix.split("/")
     parts_lower = [p.lower() for p in parts]
+    if parts_lower[0].startswith(".deployment-"):
+        return True
     hard_excludes_lower = {name.lower() for name in HARD_EXCLUDES}
     extra_dir_names_lower = {name.lower() for name in EXTRA_DIR_NAMES}
     if parts_lower[0] in hard_excludes_lower or any(
@@ -185,50 +187,12 @@ def clear_tree(path: Path, preserve_names: frozenset[str] = frozenset()) -> None
                 child.rmdir()
             except OSError:
                 pass
-def replace_deploy_dir(
-    staging: Path, target: Path, preserve_names: frozenset[str] = frozenset()
-) -> None:
-    """Swap staging build into Deployment/, falling back to in-place refresh."""
-    target.mkdir(parents=True, exist_ok=True)
-    try:
-        if target.exists() and any(target.iterdir()):
-            clear_tree(target, preserve_names=preserve_names)
-    except OSError:
-        pass
-
-    staged_rel_paths: set[str] = set()
-    for src in staging.rglob("*"):
-        if not src.is_file():
-            continue
-        rel = src.relative_to(staging)
-        staged_rel_paths.add(rel.as_posix())
-        dest = target / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
-
-    # Drop stale files left from older deployment packages.
-    preserve_lower = {name.lower() for name in preserve_names}
-    for existing in list(target.rglob("*")):
-        if not existing.is_file():
-            continue
-        rel = existing.relative_to(target)
-        if rel.as_posix() in staged_rel_paths:
-            continue
-        if any(part.lower() in preserve_lower for part in rel.parts):
-            continue
-        existing.unlink(missing_ok=True)
-    for existing in sorted(target.rglob("*"), key=lambda p: len(p.parts), reverse=True):
-        if existing.is_dir():
-            try:
-                existing.rmdir()
-            except OSError:
-                pass
-
-    clear_tree(staging)
-    try:
-        staging.rmdir()
-    except OSError:
-        pass
+def replace_deploy_dir(staging: Path, target: Path, preserve_names: frozenset[str] = frozenset()) -> None:
+    """Compatibility entry point for the verified candidate/backup replacement."""
+    if preserve_names:
+        raise ValueError("Host-managed files do not belong in a local Deployment package")
+    from _release_package import activate
+    activate(staging, target)
 
 
 def validate_deployment_tree(deploy_root: Path | None = None) -> int:
@@ -236,10 +200,15 @@ def validate_deployment_tree(deploy_root: Path | None = None) -> int:
     import _validate_site as vs
 
     root = deploy_root or DEPLOY_DIR
-    _paths.ROOT = root
-    vs.ROOT = root
-    vs.BILINGUAL_PAGES = vs.bilingual_html_files()
-    return vs.main()
+    previous = (_paths.ROOT, vs.ROOT, vs.BILINGUAL_PAGES)
+    try:
+        _paths.ROOT = root
+        vs.ROOT = root
+        vs.BILINGUAL_PAGES = vs.bilingual_html_files()
+        return vs.main()
+    finally:
+        _paths.ROOT, vs.ROOT, vs.BILINGUAL_PAGES = previous
+
 
 
 def validate_forbidden_assets(deploy_root: Path) -> list[str]:
@@ -542,119 +511,8 @@ def parse_args() -> argparse.Namespace:
 
 
 def main() -> int:
-    parse_args()
-
-    build_stamp = current_build_stamp()
-    asset_build_id = build_id_from_stamp(build_stamp)
-    copyright_line = footer_copyright_line(build_stamp)
-    import _paths
-
-    _paths.FOOTER_COPYRIGHT_AZ = copyright_line
-    _paths.FOOTER_COPYRIGHT_EN = copyright_line
-    stamped = stamp_footer_copyrights(copyright_line)
-
-    print("DAAB deployment package builder\n")
-    print(f"  Source: {ROOT}")
-    print(f"  Output: {DEPLOY_DIR}")
-    print(f"  Footer: {copyright_line}")
-    print(f"  Asset version: ?v={asset_build_id}")
-    print(f"  Footer files updated: {stamped}")
-    print("  Images and Books: copy from repo\n")
-
-    # Preflight on source
-    print("→ Validating source site…")
-    pre = __import__("subprocess").run(
-        [sys.executable, str(ROOT / "helpers" / "_validate_site.py")],
-        cwd=ROOT,
-    )
-    if pre.returncode != 0:
-        print("Source validation failed — fix errors before building Deployment/.")
-        return 1
-
-    included, skipped = collect_deploy_files()
-
-    if DEPLOY_STAGING.exists():
-        print("→ Clearing previous staging …")
-        clear_tree(DEPLOY_STAGING)
-    DEPLOY_STAGING.mkdir(parents=True, exist_ok=True)
-
-    copied = 0
-    bytes_total = 0
-    for src in included:
-        rel = src.relative_to(ROOT)
-        dest = DEPLOY_STAGING / rel
-        dest.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(src, dest)
-        copied += 1
-        bytes_total += src.stat().st_size
-
-    print("→ Keeping Forum 2026 registration closed in production…")
-    for rel in lock_production_forum_registration(DEPLOY_STAGING):
-        print(f"  locked {rel}")
-
-    print(f"→ Stamping local asset URLs with ?v={asset_build_id} …")
-    stamped_assets = stamp_tree(DEPLOY_STAGING, asset_build_id)
-    print(f"  asset files updated: {stamped_assets}")
-
-    # Repo-root .htaccess is the source of truth (copied above with the site).
-    # Do not overlay the previous Deployment/.htaccess or cache rules never ship.
-
-    print(f"→ Staged {copied} files ({bytes_total / (1024 * 1024):.1f} MB)")
-    print(f"→ Skipped {len(skipped)} non-deploy paths\n")
-
-    forbidden = validate_forbidden_assets(DEPLOY_STAGING)
-    if forbidden:
-        print("ERROR — forbidden assets in staging package:")
-        for rel in forbidden[:20]:
-            print(f"  ✗ {rel}")
-        if len(forbidden) > 20:
-            print(f"  … and {len(forbidden) - 20} more")
-        return 1
-
-    # Spot-check required roots (staging)
-    required = [
-        "index.html",
-        "az/index.html",
-        "en/index.html",
-        "css/daab-common.css",
-        "js/daab-nav.js",
-        "js/daab-mobile.js",
-        "i18n/nav.json",
-    ]
-    required.append("images/daab-logo.webp")
-    required.append("images/daab-favicon.webp")
-    required.append("favicon.ico")
-    required.append("Books/DAAB_DK/forum-book-2026.pdf")
-    missing_roots = [p for p in required if not (DEPLOY_STAGING / p).is_file()]
-    if missing_roots:
-        print("ERROR — deployment package missing required files:")
-        for p in missing_roots:
-            print(f"  ✗ {p}")
-        return 1
-
-    print("→ Validating staging link integrity…")
-    if validate_deployment_tree(DEPLOY_STAGING) != 0:
-        print("\nDeployment package validation FAILED.")
-        return 1
-
-    print("→ Publishing to Deployment/ …")
-    replace_deploy_dir(DEPLOY_STAGING, DEPLOY_DIR, preserve_names=PRESERVE_DEPLOY_DIRS)
-
-    forbidden_live = validate_forbidden_assets(DEPLOY_DIR)
-    if forbidden_live:
-        print("ERROR — forbidden assets remain in Deployment/:")
-        for rel in forbidden_live[:20]:
-            print(f"  ✗ {rel}")
-        return 1
-
-    img_n = sum(1 for p in (DEPLOY_DIR / "images").rglob("*") if p.is_file()) if (DEPLOY_DIR / "images").is_dir() else 0
-    books_n = sum(1 for p in (DEPLOY_DIR / "Books").rglob("*") if p.is_file()) if (DEPLOY_DIR / "Books").is_dir() else 0
-    print(f"  images/: {img_n} files")
-    print(f"  Books/: {books_n} files")
-
-    print(f"\nOK — Deployment/ is ready ({copied} files).")
-    print("Upload everything inside Deployment/ to your production web root.")
-    return 0
+    from _release_package import prepare_main
+    return prepare_main(sys.modules[__name__])
 
 
 if __name__ == "__main__":

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the English Word file and AZ/EN HTML pages from the AZ working document."""
+"""Publish reviewed main pages, or explicitly export an English Word draft."""
 from __future__ import annotations
 
 import html
@@ -283,39 +283,27 @@ def bump_css(html_text: str) -> str:
 
 
 def build_html() -> None:
-    az_doc = Document(str(AZ_DOCX))
-    for lang, path in (
-        ("az", ROOT / "az" / "complex-topics.html"),
-        ("en", ROOT / "en" / "complex-topics.html"),
-    ):
-        template = path.read_text(encoding="utf-8")
-        inner = (
-            page_note(lang)
-            + "\n"
-            + toc_html(lang)
-            + '\n<section class="ct-guide" aria-label="'
-            + ("Competition working document" if lang == "en" else "Müsabiqənin işçi sənədi")
-            + '">\n'
-            + render_blocks(az_doc, lang)
-            + "\n</section>\n"
-        )
-        html_text = splice_main(template, inner)
-        html_text = update_panel(html_text, lang)
-        html_text = bump_css(html_text)
-        path.write_text(html_text, encoding="utf-8")
+    from _competition_pages import publish_pages
+    publish_pages(("complex-topics",), root=ROOT)
 
 
 def main() -> None:
-    if not AZ_DOCX.exists():
-        raise SystemExit(f"missing {AZ_DOCX}")
-    missing = build_en_docx()
-    leftover = [m for m in missing if m not in MAP]
-    print("EN docx:", EN_DOCX)
-    print("untranslated:", len(leftover))
-    for item in leftover:
-        print(" -", item[:160])
-    build_html()
-    print("HTML updated")
+    # Word translation remains an explicit drafting operation; it never publishes HTML.
+    if "--export-docx" in sys.argv:
+        import argparse
+        parser = argparse.ArgumentParser(description="Export the English Word draft only")
+        parser.add_argument("--export-docx", action="store_true")
+        parser.parse_args()
+        if not AZ_DOCX.exists():
+            raise SystemExit(f"missing {AZ_DOCX}")
+        missing = build_en_docx()
+        print("EN docx:", EN_DOCX)
+        print("untranslated:", len(missing))
+        for item in missing:
+            print(" -", item[:160])
+        return
+    from _competition_pages import cli
+    cli(("complex-topics",))
 
 
 if __name__ == "__main__":

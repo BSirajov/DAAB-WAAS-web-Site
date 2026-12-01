@@ -1,8 +1,5 @@
-# DAAB production deploy exclusions (rsync --exclude-from, lftp, etc.)
-# Run uploads from the repository root. Ship only static site assets.
-#
-# Usage (rsync):
-#   rsync -avz --exclude-from=.deployignore ./ user@host:/var/www/daab-waas/
+# Runtime input exclusions for helpers/_build_deployment_folder.py.
+# Build and verify Deployment/; never upload the repository root directly.
 
 # --- Never deploy: maintenance & dev ---
 helpers/
@@ -57,3 +54,14 @@ css/daab-membership-page.css
 js/video-gallery-data.json
 js/README.md
 css/README.md
+
+# Release outputs and private credentials are never public runtime input.
+releases/
+tmp/
+.deployment-backups/
+.deployment-staging*/
+.env*
+.htpasswd
+*.pem
+*.key
+*.example.*

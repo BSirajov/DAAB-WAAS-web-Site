@@ -59,27 +59,56 @@ Then open http://127.0.0.1:8010/index.html (do not use `file://` for final testi
 
 In VS Code/Cursor: run task **“Start DAAB static server”** before **“Launch Chrome against localhost”**.
 
-## Deploy
+## Prepare and publish a release
 
-Production is the `Deployment/` folder, uploaded to Hostinger. Build it from the repository root:
+Use one process: prepare and verify a complete runtime package, then upload that
+exact package through Hostinger File Manager. Never upload the repository root.
+The old FTP/rsync shortcuts are retired and stop without uploading anything.
+GitHub Actions validates source and packaging safeguards; it does not publish.
 
-```bash
+Install the Python packages in `helpers/requirements-competition.txt` and make
+PHP CLI available on PATH, set `DAAB_PHP`, or pass `--php <php.exe path>`.
+From the repository root, run:
+
+```powershell
 python helpers/_build_deployment_folder.py
 ```
 
-Each run writes the footer `Build YYYYMMDD - HHmm` and stamps every local CSS, JS, image, font, and JSON reference in that package with `?v=YYYYMMDD-HHmm`. HTML is always revalidated (`Cache-Control: no-cache, must-revalidate`, plus the host's Last-Modified and ETag). Requests that carry `?v=` may be cached for a year as immutable. Unversioned assets do not get that header.
+The command runs preflight and regression checks, creates a separate candidate,
+regenerates the reviewed competition pages and media, keeps forum registration
+closed, stamps one build across the candidate, checks runtime links and PHP
+syntax, excludes private/authoring files, and verifies the ZIP against per-file
+SHA-256 hashes. Only then does it replace `Deployment/`. The previous folder is
+retained under `.deployment-backups/`; a failed replacement restores it. Source
+pages/templates are not rewritten by the deployment build.
 
-This repo has no Hostinger or CDN purge token, so nothing here clears a remote cache. After upload, the headers above are what the origin sends. The GitHub Actions workflow checks the site and the version stamper; it does not deploy. A deploy workflow must run `helpers/_build_deployment_folder.py` and upload `Deployment/`.
+The command prints the verified ZIP under `releases/daab-<version>/`, together
+with `release-manifest.json`. These stay outside the public runtime. Cache
+versions contain a timestamp and content hash, including PDF and video links,
+so a same-minute rebuild cannot reuse an old immutable asset URL.
 
-## Validate before deploy
+1. Back up the current live runtime outside `public_html`.
+2. Upload the printed `DAAB-production-runtime.zip` outside `public_html` and
+   extract it into a separate folder.
+3. Copy only its runtime contents into `public_html`, retaining the directory
+   structure and preserving host-managed configuration/private storage.
+4. Check the AZ/EN pages, build tags, hidden hero media buttons, and one intended
+   form flow. Keep the backup until these checks pass.
 
-```bash
-python helpers/_build_bilingual_tree.py
-python helpers/_publish_en_pages.py all
-python helpers/_validate_bilingual.py
-python helpers/_validate_site.py
-python helpers/_validate_cv_cards.py
+Do not upload source updates, reports, manifests, archives, Word documents,
+`.env` files, or private credentials into `public_html`. Existing archives
+should be removed from the web directory after confirming their location.
+No remote cache purge or automatic Hostinger upload is performed.
+
+To verify an existing prepared package without rebuilding it:
+
+```powershell
+python helpers/_build_deployment_folder.py --verify-only --release-dir releases/daab-<version>
 ```
+
+After editing competition templates, regenerate the source pages with
+`python helpers/_competition_pages.py`. The release command regenerates the
+matching PDFs/infographics in the candidate and checks them before packaging.
 
 ## Maintenance
 

@@ -9,15 +9,19 @@ from pathlib import Path
 from _paths import ROOT, HELPERS
 
 CHECKS = [
-    ("Site links and assets", ["python", str(HELPERS / "_validate_site.py")]),
-    ("Bilingual routes and sitemap", ["python", str(HELPERS / "_validate_bilingual.py")]),
-    ("Scientists list catalog wiring", ["python", str(HELPERS / "_validate_scientists_list.py")]),
-    ("Scientist CV cards", ["python", str(HELPERS / "_validate_cv_cards.py")]),
-    ("Scientist name order", ["python", str(HELPERS / "_check_name_order.py")]),
-    ("Forum content CSS selectors", ["python", str(HELPERS / "_fix_forum_content_css_selectors.py"), "--audit-only"]),
-    ("Artifact consistency (nav/i18n)", ["python", str(HELPERS / "_artifact_audit_temp.py")]),
-    ("Page shell scripts", ["python", str(HELPERS / "_audit_page_shell.py")]),
-    ("Page hero subtitles", ["python", str(HELPERS / "_audit_page_subtitles.py"), "--fail-on-findings"]),
+    ("Asset version stamping", [sys.executable, str(HELPERS / "_stamp_asset_versions.py"), "--self-check"]),
+    ("Reviewed competition pages", [sys.executable, str(HELPERS / "_competition_pages.py"), "--check"]),
+    ("Competition regeneration", [sys.executable, str(HELPERS / "test_competition_generation.py")]),
+    ("Release packaging safeguards", [sys.executable, str(HELPERS / "test_release_package.py")]),
+    ("Site links and assets", [sys.executable, str(HELPERS / "_validate_site.py")]),
+    ("Bilingual routes and sitemap", [sys.executable, str(HELPERS / "_validate_bilingual.py")]),
+    ("Scientists list catalog wiring", [sys.executable, str(HELPERS / "_validate_scientists_list.py")]),
+    ("Scientist CV cards", [sys.executable, str(HELPERS / "_validate_cv_cards.py")]),
+    ("Scientist name order", [sys.executable, str(HELPERS / "_check_name_order.py")]),
+    ("Forum content CSS selectors", [sys.executable, str(HELPERS / "_fix_forum_content_css_selectors.py"), "--audit-only"]),
+    ("Artifact consistency (nav/i18n)", [sys.executable, str(HELPERS / "_artifact_audit_temp.py")]),
+    ("Page shell scripts", [sys.executable, str(HELPERS / "_audit_page_shell.py")]),
+    ("Page hero subtitles", [sys.executable, str(HELPERS / "_audit_page_subtitles.py"), "--fail-on-findings"]),
 ]
 
 
@@ -26,7 +30,7 @@ def main() -> int:
     failed = False
     for label, cmd in CHECKS:
         print(f"→ {label}")
-        result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True)
+        result = subprocess.run(cmd, cwd=ROOT, capture_output=True, text=True, encoding="utf-8", errors="replace")
         out = (result.stdout or "") + (result.stderr or "")
         for line in out.strip().splitlines():
             print(f"  {line}")

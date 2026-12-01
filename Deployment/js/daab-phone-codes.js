@@ -210,7 +210,7 @@
     if (!cc || cc.length !== 2) return "";
     var root = String(assetRoot || "");
     if (root && !/\/$/.test(root)) root += "/";
-    return root + "images/flags/4x3/" + String(cc).toLowerCase() + ".svg?v=20261201-1135";
+    return root + "images/flags/4x3/" + String(cc).toLowerCase() + ".svg?v=20261201-2028-8b73c0daa7a5";
   }
 
   global.DAAB_PHONE_CODES = ENTRIES;

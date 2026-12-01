@@ -877,6 +877,7 @@
   }
 
   function validate() {
+    var preliminary = !!(byId("interest-only") && byId("interest-only").checked);
     clearFieldWarnings();
     var name = byId("given-name");
     if (!val("given-name")) return warn(name, t("nameRequired")), false;
@@ -926,7 +927,7 @@
     var hasCustom = !!val("other-title");
     var topicId = val("topic-id");
     var hasListed = !!topicId && topicId !== "other";
-    if (hasListed === hasCustom) {
+    if ((!preliminary && !hasListed && !hasCustom) || (hasListed && hasCustom)) {
       return warn(topicButton, t("topicRequired")), false;
     }
     if (hasCustom) {
@@ -937,11 +938,11 @@
       if (textUnsafe(val("other-explanation"))) return warn(otherWhy, t("unsafe")), false;
     }
     var title = byId("submission-title");
-    if (!val("submission-title")) return warn(title, t("titleRequired")), false;
+    if (!preliminary && !val("submission-title")) return warn(title, t("titleRequired")), false;
     if (textUnsafe(val("submission-title"))) return warn(title, t("unsafe")), false;
     var audience = checked("audience");
     var audienceBox = document.querySelector('input[name="audience"]:checked') || document.querySelector('input[name="audience"]');
-    if (!audience) return warn(audienceBox, t("audienceRequired")), false;
+    if (!preliminary && !audience) return warn(audienceBox, t("audienceRequired")), false;
     if (audience === "other") {
       var audienceOther = byId("audience-other-text");
       if (!val("audience-other-text")) return warn(audienceOther, t("audienceOtherRequired")), false;
@@ -950,12 +951,12 @@
     var audienceNote = byId("audience-note");
     if (val("audience-note") && textUnsafe(val("audience-note"))) return warn(audienceNote, t("unsafe")), false;
     var description = byId("description");
-    if (!val("description")) return warn(description, t("descriptionRequired")), false;
+    if (!preliminary && !val("description")) return warn(description, t("descriptionRequired")), false;
     if (textUnsafe(val("description"))) return warn(description, t("unsafe")), false;
-    if (!document.querySelector('input[name="formats[]"]:checked')) {
+    if (!preliminary && !document.querySelector('input[name="formats[]"]:checked')) {
       return warn(document.querySelector('input[name="formats[]"]'), t("formatRequired")), false;
     }
-    if (!checked("submission_language")) return warn(document.querySelector('input[name="submission_language"]'), t("languageRequired")), false;
+    if (!preliminary && !checked("submission_language")) return warn(document.querySelector('input[name="submission_language"]'), t("languageRequired")), false;
     if (checked("submission_language") === "other") {
       var languageOther = byId("language-other-text");
       if (!val("language-other-text")) return warn(languageOther, t("languageOtherRequired")), false;
@@ -964,7 +965,7 @@
     var sources = byId("sources");
     if (val("sources") && textUnsafe(val("sources"))) return warn(sources, t("unsafe")), false;
     var ai = byId("ai-use");
-    if (!val("ai-use")) return warn(ai, t("aiRequired")), false;
+    if (!preliminary && !val("ai-use")) return warn(ai, t("aiRequired")), false;
     var aiDetail = byId("ai-detail");
     if ((val("ai-use") === "limited" || val("ai-use") === "substantial")) {
       if (!val("ai-detail")) return warn(aiDetail, t("aiDetailRequired")), false;

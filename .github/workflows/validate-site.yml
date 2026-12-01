@@ -17,6 +17,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Competition regeneration regression checks
+        run: |
+          python -m pip install -r helpers/requirements-competition.txt
+          python helpers/test_competition_generation.py
+          python helpers/test_release_package.py
       - name: Link and structure checks
         run: |
           python helpers/_validate_site.py

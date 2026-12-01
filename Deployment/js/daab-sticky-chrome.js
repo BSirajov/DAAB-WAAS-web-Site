@@ -243,7 +243,7 @@
 
     var img = document.createElement("img");
     img.className = "daab-print-header__logo";
-    img.src = assetRoot() + "images/daab-logo.webp?v=20261201-1135";
+    img.src = assetRoot() + "images/daab-logo.webp?v=20261201-2028-8b73c0daa7a5";
     img.alt = "";
 
     var name = document.createElement("p");

@@ -156,7 +156,7 @@ function daab_ct_labels(bool $isAz): array
         return [
             'category' => [
                 'pupil' => 'Şagird',
-                'student' => 'Tələbə',
+                'student' => 'Ali məktəb və ya kollec tələbəsi',
                 'vocational' => 'Peşə təhsili alan şəxs',
                 'teacher' => 'Müəllim və ya təlimçi',
                 'lecturer' => 'Ali məktəb müəllimi',
@@ -444,7 +444,7 @@ daab_csrf_require('complex-topics', daab_ct_field('csrf_token'), daab_ct_field('
 
 $firstName = daab_ct_field('first_name');
 $surname = daab_ct_field('surname');
-$dateOfBirth = daab_ct_field('dob');
+$dateOfBirth = ''; // Not collected at the expression-of-interest stage.
 $email = daab_ct_field('email');
 $country = daab_ct_field('country');
 $city = daab_ct_field('city');
@@ -488,7 +488,7 @@ if ($firstName === '' || !daab_input_valid_name($firstName)) {
 if ($surname === '' || !daab_input_valid_name($surname)) {
     daab_input_fail('error:surname');
 }
-if (!daab_ct_valid_dob($dateOfBirth)) {
+if ($dateOfBirth !== '' && !daab_ct_valid_dob($dateOfBirth)) {
     daab_input_fail('error:dob');
 }
 $fullName = trim($firstName . ' ' . $surname);
@@ -535,7 +535,7 @@ if ($participation === 'team') {
 $topicLabel = '';
 $hasCustomTopic = $otherTitle !== '';
 $hasListedTopic = $topicId !== '' && $topicId !== 'other' && isset($topics[$topicId]);
-if ($hasCustomTopic === $hasListedTopic) {
+if ((!$interestOnly && !$hasCustomTopic && !$hasListedTopic) || ($hasCustomTopic && $hasListedTopic)) {
     daab_input_fail('error:topic');
 }
 if ($hasCustomTopic) {
@@ -545,15 +545,15 @@ if ($hasCustomTopic) {
     $topicId = 'other';
     $topicLabel = $isAz ? 'Başqa mövzu təklifi' : 'Propose another topic';
 } else {
-    $topicLabel = $topics[$topicId];
+    $topicLabel = $topics[$topicId] ?? ''; 
     $otherTitle = '';
     $otherExplanation = '';
 }
 
-if ($title === '') {
+if (!$interestOnly && $title === '') {
     daab_input_fail('error:title');
 }
-if (!isset($labels['audience'][$audience])) {
+if ((!$interestOnly || $audience !== '') && !isset($labels['audience'][$audience])) {
     daab_input_fail('error:audience');
 }
 if ($audience === 'other') {
@@ -563,7 +563,7 @@ if ($audience === 'other') {
 } else {
     $audienceOther = '';
 }
-if ($description === '') {
+if (!$interestOnly && $description === '') {
     daab_input_fail('error:description');
 }
 $formatLabels = [];
@@ -573,10 +573,10 @@ foreach ($formats as $format) {
     }
     $formatLabels[] = $labels['format'][$format];
 }
-if ($formatLabels === []) {
+if (!$interestOnly && $formatLabels === []) {
     daab_input_fail('error:format');
 }
-if (!isset($labels['language'][$language])) {
+if ((!$interestOnly || $language !== '') && !isset($labels['language'][$language])) {
     daab_input_fail('error:language');
 }
 if ($language === 'other') {
@@ -586,10 +586,10 @@ if ($language === 'other') {
 } else {
     $languageOther = '';
 }
-if (!isset($labels['ai'][$aiUse])) {
+if ((!$interestOnly || $aiUse !== '') && !isset($labels['ai'][$aiUse])) {
     daab_input_fail('error:ai');
 }
-if ($aiUse !== 'none' && $aiDetail === '') {
+if ($aiUse !== '' && $aiUse !== 'none' && $aiDetail === '') {
     daab_input_fail('error:ai');
 }
 if ($aiUse === 'none') {
@@ -640,7 +640,7 @@ $files = daab_ct_read_uploads();
 if (!$interestOnly && $files === [] && $link === '') {
     daab_input_fail('error:work');
 }
-$files[] = daab_ct_read_photo();
+// Photos are not collected at this stage.
 
 foreach (['conditions', 'originality', 'attribution', 'publication', 'privacy'] as $confirm) {
     if (!daab_ct_yes(daab_ct_field($confirm))) {
@@ -692,17 +692,17 @@ $fields = [
     'submission_title' => $title,
     'audience' => $audience === 'other'
         ? ($labels['audience']['other'] . ' — ' . $audienceOther)
-        : $labels['audience'][$audience],
+        : ($labels['audience'][$audience] ?? ''),
     'audience_other' => $audienceOther,
     'audience_note' => $audienceNote,
     'description' => $description,
     'formats' => $formatText,
     'submission_language' => $language === 'other'
         ? ($labels['language']['other'] . ' — ' . $languageOther)
-        : $labels['language'][$language],
+        : ($labels['language'][$language] ?? ''),
     'language_other' => $languageOther,
     'sources' => $sources,
-    'ai_use' => $labels['ai'][$aiUse],
+    'ai_use' => $labels['ai'][$aiUse] ?? '',
     'ai_detail' => $aiDetail,
     'interest_only' => $interestOnly ? $labels['yes'] : '',
     'submission_link' => $link,

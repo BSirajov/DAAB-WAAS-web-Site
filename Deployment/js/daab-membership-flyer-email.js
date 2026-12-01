@@ -54,8 +54,8 @@
     if (pdfLibsPromise) return pdfLibsPromise;
     var root = assetRoot();
     /* Bump ?v= when replacing vendor files under js/vendor/ */
-    pdfLibsPromise = loadScript(root + "js/vendor/html2canvas.min.js?v=20261201-1135").then(function () {
-      return loadScript(root + "js/vendor/jspdf.umd.min.js?v=20261201-1135");
+    pdfLibsPromise = loadScript(root + "js/vendor/html2canvas.min.js?v=20261201-2028-8b73c0daa7a5").then(function () {
+      return loadScript(root + "js/vendor/jspdf.umd.min.js?v=20261201-2028-8b73c0daa7a5");
     });
     return pdfLibsPromise;
   }
@@ -348,7 +348,7 @@
     var url = URL.createObjectURL(blob);
     var link = document.createElement("a");
     link.href = url;
-    link.download = filename || "flyer.pdf";
+    link.download = filename || "flyer.pdf?v=20261201-2028-8b73c0daa7a5";
     link.style.display = "none";
     document.body.appendChild(link);
     link.click();
@@ -434,7 +434,7 @@
   }
 
   function buildPdfFile(pdfBlob, cfg) {
-    var filename = cfg.pdfFilename || "flyer.pdf";
+    var filename = cfg.pdfFilename || "flyer.pdf?v=20261201-2028-8b73c0daa7a5";
     return new File([pdfBlob], filename, { type: "application/pdf" });
   }
 
@@ -464,7 +464,7 @@
   }
 
   async function sharePdfNative(pdfBlob, cfg) {
-    var filename = cfg.pdfFilename || "flyer.pdf";
+    var filename = cfg.pdfFilename || "flyer.pdf?v=20261201-2028-8b73c0daa7a5";
     var pdfFile = buildPdfFile(pdfBlob, cfg);
     var fallbackMsg =
       cfg.shareFallbackAlert ||
@@ -594,7 +594,7 @@
     var cfg = getFlyerCfg();
     var blob = cachedPdfBlob;
     if (!blob) throw fail("PDF is not ready yet.");
-    downloadBlob(blob, cfg.pdfFilename || "flyer.pdf");
+    downloadBlob(blob, cfg.pdfFilename || "flyer.pdf?v=20261201-2028-8b73c0daa7a5");
     return blob;
   }
 
