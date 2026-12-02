@@ -6,6 +6,12 @@
 
 # --- Never deploy: maintenance & dev ---
 helpers/
+.ci/
+docs/
+release/
+previous/
+output/
+tmp/
 documents/
 sources/
 templates/

@@ -1,0 +1,181 @@
+name: Hostinger release
+
+on:
+  push:
+    branches: [main, codex/hostinger-cicd]
+  workflow_dispatch:
+    inputs:
+      operation:
+        description: Dry run, deploy current main, or restore a verified snapshot
+        type: choice
+        options: [dry-run, deploy, rollback]
+        default: dry-run
+      rollback_run_id:
+        description: For rollback only, the production run that created the snapshot
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+# Serialize releases and rollbacks. Never cancel a partially uploaded release.
+concurrency:
+  group: daab-hostinger-production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    if: ${{ inputs.operation != 'rollback' }}
+    uses: ./.github/workflows/ci.yml
+    # Intentionally no "secrets: inherit": builds and PR tests get no FTP secrets.
+
+  readiness:
+    name: Read-only Hostinger diagnosis
+    # This setup-branch push is the explicitly authorized credential diagnostic.
+    # There is deliberately no pull_request / pull_request_target trigger here.
+    if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex/hostinger-cicd' && github.actor == 'BSirajov')) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Verify TCP, TLS, credentials and bilingual site root; never upload
+        run: python .ci/hostinger.py diagnose
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+
+  deploy:
+    name: Deploy and verify
+    needs: [ci, readiness]
+    if: ${{ github.ref == 'refs/heads/main' && vars.DAAB_DEPLOY_ENABLED == 'true' && inputs.operation != 'dry-run' && inputs.operation != 'rollback' }}
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+      FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Refuse obsolete main content
+        run: python .ci/guard.py production
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release
+      - run: python .ci/guard.py extract --directory release
+      - name: Capture and verify current public release before any upload
+        id: snapshot
+        run: python .ci/hostinger.py snapshot
+      - name: Persist rollback artifact before touching production
+        id: backup
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: rollback-${{ github.run_id }}
+          path: previous/
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 90
+      - name: Upload changed files only over verified FTPS
+        id: upload
+        run: python .ci/hostinger.py upload
+      - name: Check live build, normal cached URLs and home links
+        id: verify
+        run: python .ci/hostinger.py verify
+      - name: Restore and verify previous known-good release on failure
+        id: rollback
+        if: ${{ failure() && steps.backup.outcome == 'success' && (steps.upload.outcome == 'failure' || steps.verify.outcome == 'failure') }}
+        run: python .ci/hostinger.py rollback
+      - name: Open GitHub failure notification
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_RESULT: ${{ steps.rollback.outcome }}
+        run: |
+          python .ci/guard.py notice
+          gh issue create --title "Hostinger release failed (run $GITHUB_RUN_ID)" --body-file failure-notice.md
+      - name: Keep exact upload journal for interrupted-transfer cleanup
+        if: ${{ always() && steps.backup.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: transfer-${{ github.run_id }}
+          path: previous/transfer-journal.json
+          if-no-files-found: ignore
+          retention-days: 90
+      - name: GitHub success notification
+        if: success()
+        run: echo "Deployment and live checks passed. Rollback artifact is rollback-$GITHUB_RUN_ID (90 days)." >> "$GITHUB_STEP_SUMMARY"
+
+  rollback:
+    name: Manual verified rollback
+    needs: readiness
+    if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'rollback' }}
+    environment: production
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    permissions:
+      contents: read
+      actions: read
+      issues: write
+    env:
+      FTP_SERVER: ${{ secrets.FTP_SERVER }}
+      FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+      FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+      FTP_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+      FTP_PORT: ${{ vars.FTP_PORT || '21' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Check requested artifact provenance
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_RUN_ID: ${{ inputs.rollback_run_id }}
+        run: python .ci/guard.py rollback-run
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: rollback-${{ inputs.rollback_run_id }}
+          run-id: ${{ inputs.rollback_run_id }}
+          github-token: ${{ github.token }}
+          path: previous
+      - name: Restore upload journal if this run attempted writes
+        continue-on-error: true
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: transfer-${{ inputs.rollback_run_id }}
+          run-id: ${{ inputs.rollback_run_id }}
+          github-token: ${{ github.token }}
+          path: previous
+      - run: python .ci/hostinger.py rollback
+      - if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ROLLBACK_RESULT: failed
+        run: |
+          python .ci/guard.py notice
+          gh issue create --title "Hostinger rollback failed (run $GITHUB_RUN_ID)" --body-file failure-notice.md
+      - if: success()
+        run: echo "Manual rollback and live verification passed." >> "$GITHUB_STEP_SUMMARY"

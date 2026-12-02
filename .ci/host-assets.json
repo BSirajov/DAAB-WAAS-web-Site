@@ -1,0 +1,96 @@
+{
+  "origin": "https://daab-waas.com",
+  "reason": "Public runtime assets intentionally excluded from git. Download only these paths and verify hashes; never copy private host data.",
+  "files": [
+    {
+      "path": "Books/Akif_Alaferdov/001-1_Repressiyaya_Məruz_Qalan_Qirğizistan_Azərbaycanlilari_(üz_qabığı).webp",
+      "size": 1365812,
+      "sha256": "8502862ddc001d40854be0a7015bad0f37eb5348292f74522acc253d908ed31f"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/001-2_book-az.pdf",
+      "size": 1212377,
+      "sha256": "b5a84b9667fc2a2d9c6c0edfd5a72b064d0e03fab827aca6ff228cd8e35463c9"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/001-2_Repressiyaya_Məruz_Qalan_Qirğizistan_Azərbaycanlilarii.pdf",
+      "size": 1212377,
+      "sha256": "b5a84b9667fc2a2d9c6c0edfd5a72b064d0e03fab827aca6ff228cd8e35463c9"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/001-3_photos-az.pdf",
+      "size": 10947585,
+      "sha256": "027c3c2fe44c780d66bd86b85e876c8fd3f4c459afb1252e962aa12801cf6bc0"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/001-3_Repressiyaya_Məruz_Qalan_Qirğizistan_Azərbaycanlilari_(photo_AZ).pdf",
+      "size": 10947585,
+      "sha256": "027c3c2fe44c780d66bd86b85e876c8fd3f4c459afb1252e962aa12801cf6bc0"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/002-1_Репрессированные_Азербайджанцы_Кыргызыстана_(обложка).webp",
+      "size": 1241706,
+      "sha256": "068bbd25472da02afbbb9e0f81f33de5f1f422f4fa527043f93cbf95d8ffa521"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/002-2_book-ru.pdf",
+      "size": 963628,
+      "sha256": "ba77b888bc9c0d88afb0291f9323125bf6b59f010d367a013430b5cbd306d05a"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/002-2_Репрессированные_Азербайджанцы_Кыргызыстана.pdf",
+      "size": 963628,
+      "sha256": "ba77b888bc9c0d88afb0291f9323125bf6b59f010d367a013430b5cbd306d05a"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/002-3_photos-ru.pdf",
+      "size": 10462728,
+      "sha256": "0fe54e8702dad43b6d0bb79b9a3ebd4ffea0d825288ae202472900d964d66e78"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/002-3_Репрессированные_Азербайджанцы_Кыргызыстана_(photo_RU).pdf",
+      "size": 10462728,
+      "sha256": "0fe54e8702dad43b6d0bb79b9a3ebd4ffea0d825288ae202472900d964d66e78"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/003-1_Репрессированные_народы_Кыргызыстана_(обложка).webp",
+      "size": 1322576,
+      "sha256": "9a94a049a91384be3d5a2fcc04703633ba6062d6b9d06cf224adce8ac314a11c"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/003-2_book-ru.pdf",
+      "size": 925632,
+      "sha256": "ed18a3bee48f380fed1dc6fd85b31f0783afbdeb00f0926cac8546dad64896c8"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/003-2_Репрессированные_народы_Кыргызыстана.pdf",
+      "size": 925632,
+      "sha256": "ed18a3bee48f380fed1dc6fd85b31f0783afbdeb00f0926cac8546dad64896c8"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/003-3_photos-ru.pdf",
+      "size": 6396333,
+      "sha256": "4064beeddadfb6230731703676d312d31cd6c94265e073a04f05f2bfaca0f813"
+    },
+    {
+      "path": "Books/Akif_Alaferdov/003-3_Репрессированные_народы_Кыргызыстана_(photo_RU).pdf",
+      "size": 6396333,
+      "sha256": "4064beeddadfb6230731703676d312d31cd6c94265e073a04f05f2bfaca0f813"
+    },
+    {
+      "path": "Books/DAAB_DK/forum-book-2026.pdf",
+      "size": 60241214,
+      "sha256": "95d8f734b5f83f7861903824df696835b66f0d3c682f5d9e9ff1fea0071db9c0"
+    },
+    {
+      "path": "Books/DAAB_DK/Xaricdə_yaşayan_Azərbaycanlı_Alimlərin_FORUMU_(27.04.2026).pdf",
+      "size": 60241214,
+      "sha256": "95d8f734b5f83f7861903824df696835b66f0d3c682f5d9e9ff1fea0071db9c0"
+    },
+    {
+      "path": "images/activities/Messoud_Efendiyev_Zaqatala_video.mp4",
+      "size": 10277929,
+      "sha256": "56859763200f2b18cc144ca5c9e47d5fd343fb5496d43e63e2c3d0bd5b36f672"
+    }
+  ]
+}

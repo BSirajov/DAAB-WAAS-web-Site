@@ -1,0 +1,116 @@
+{
+  "origin": "https://daab-waas.com",
+  "same_origin_hosts": [
+    "daab-waas.com",
+    "www.daab-waas.com"
+  ],
+  "commands": [
+    "cd .ci && npm ci",
+    "npm run browser:install",
+    "npm test",
+    "npm run check",
+    "npm run smoke",
+    "python check_site.py --root .. --source-audit"
+  ],
+  "notes": [
+    "Default runtime is ../release/runtime, manifest ../release/manifest.json. Source audit is diagnostic and never substitutes for a release check.",
+    "HTML validation enforces validity and accessibility, not serialization typography. See html_rule_rationale; duplicate IDs/attributes, nesting and accessibility remain errors.",
+    "Standalone exceptions waive shared footer only, not language counterpart, links or validity. Redirects additionally use their target canonical and may omit description.",
+    "404 and root language gateway may omit canonical only; title and description remain required.",
+    "Image exceptions must name an exact path, maximum bytes, reviewer and reason. None have been reviewed yet.",
+    "Smoke serves runtime as its own root. No PHP executes. Only an explicitly configured GET CSRF endpoint may return a synthetic token; backend is never tested. All non-GET/HEAD requests are blocked. The current baseline has no CSRF fetch: csrf_mock=null means no mock was used. If added, configure exact path, query (including leading ?), and response object; no wildcard PHP mocking is allowed.",
+    "Smoke JSON contains case IDs and diagnostic codes only; screenshots are failure-only, with forms and scientist/contact content masked. Artifacts default to OS temp; override CI_ARTIFACTS.",
+    "Set CI_RUNTIME or --root for smoke runtime, CI_BROWSER_CHANNEL=chrome for installed Chrome. Set CI_ARTIFACTS=.ci/reports for workflow artifact collection. Python executable can be invoked directly if the Windows python alias is unavailable."
+  ],
+  "canonical_exceptions": {
+    "404.html": "Error document",
+    "index.html": "Language gateway"
+  },
+  "standalone": {
+    "index.html": "Language gateway without shared footer",
+    "404.html": "Standalone error document",
+    "en/membership.html": "Legacy redirect to membership_value.html",
+    "az/membership.html": "Legacy redirect to membership_value.html",
+    "en/membership_flyer.html": "Printable standalone flyer",
+    "az/membership_flyer.html": "Printable standalone flyer",
+    "en/sponsors_flyer.html": "Printable standalone flyer",
+    "az/sponsors_flyer.html": "Printable standalone flyer"
+  },
+  "redirects": {
+    "en/membership.html": "en/membership_value.html",
+    "az/membership.html": "az/membership_value.html"
+  },
+  "parity_exceptions": {},
+  "image_budgets": {
+    ".jpg": 1048576,
+    ".jpeg": 1048576,
+    ".png": 1048576,
+    ".webp": 524288,
+    ".avif": 524288,
+    ".gif": 2097152,
+    ".svg": 1048576,
+    ".ico": 65536
+  },
+  "image_exceptions": {
+    "Books/Akif_Alaferdov/001-1_Repressiyaya_Məruz_Qalan_Qirğizistan_Azərbaycanlilari_(üz_qabığı).webp": {
+      "max_bytes": 2097152,
+      "reviewer": "Codex CI setup, 2026-12-02",
+      "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
+    },
+    "Books/Akif_Alaferdov/002-1_Репрессированные_Азербайджанцы_Кыргызыстана_(обложка).webp": {
+      "max_bytes": 2097152,
+      "reviewer": "Codex CI setup, 2026-12-02",
+      "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
+    },
+    "Books/Akif_Alaferdov/003-1_Репрессированные_народы_Кыргызыстана_(обложка).webp": {
+      "max_bytes": 2097152,
+      "reviewer": "Codex CI setup, 2026-12-02",
+      "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
+    }
+  },
+  "csrf_mock": null,
+  "html_validate": {
+    "extends": [
+      "html-validate:recommended"
+    ],
+    "rules": {
+      "void-style": "off",
+      "attr-quotes": "off",
+      "attr-case": "off",
+      "element-case": "off",
+      "attribute-boolean-style": "off",
+      "attribute-empty-style": "off",
+      "doctype-style": "off",
+      "tel-non-breaking": "off",
+      "no-trailing-whitespace": "off",
+      "prefer-tbody": "off",
+      "long-title": "off",
+      "valid-id": [
+        "error",
+        {
+          "relaxed": true
+        }
+      ],
+      "form-dup-name": [
+        "error",
+        {
+          "shared": [
+            "radio",
+            "checkbox",
+            "submit",
+            "button",
+            "reset"
+          ]
+        }
+      ]
+    }
+  },
+  "html_rule_rationale": {
+    "serialization": "Void slash, quoting/case, boolean/empty attribute syntax, doctype case and trailing whitespace are valid alternative HTML serialization styles. Attribute spacing/delimiter and duplicate attribute integrity stay enabled.",
+    "typography": "Telephone non-breaking spacing and title length are editorial recommendations, not HTML validity.",
+    "tbody": "HTML permits omitted tbody tags; browser-inserted tbody is valid.",
+    "valid-id": "HTML5 IDs permit leading digits and Unicode; whitespace and duplicate IDs still fail.",
+    "form-dup-name": "Inspected baseline registration/application checkbox groups: repeated checkbox names represent multiple successful values. Allow checkbox sharing alongside radio/buttons; repeated text fields, mixed array names and conflicting values remain checked.",
+    "accessibility": "Keep unique-landmark, hidden-focusable, aria-label-misuse, prefer-native-element and all recommended WCAG rules enabled."
+  }
+}

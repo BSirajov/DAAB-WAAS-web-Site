@@ -1,4 +1,7 @@
 # Python
+/release/
+/previous/
+/failure-notice.md
 __pycache__/
 *.py[cod]
 *.pyo
