@@ -35,11 +35,33 @@ JOURNAL = ROOT / 'previous/transfer-journal.json'
 
 def sanitized(error: Exception) -> str:
     message = f'{type(error).__name__}: {error}'
+    address = os.environ.get('FTP_SERVER', '')
+    try:
+        parsed = urllib.parse.urlsplit(address if '://' in address else '//' + address)
+        if parsed.hostname:
+            message = message.replace(parsed.hostname, '[redacted]')
+    except ValueError:
+        pass
     for name in SECRET_NAMES:
         value = os.environ.get(name, '')
         if value:
             message = message.replace(value, '[redacted]')
     return message
+
+
+def endpoint(value: str, configured_port: str = '21') -> tuple[str, int]:
+    """Accept Hostinger's copyable ftp:// address without weakening FTPS.
+
+    Paths and embedded credentials belong in their separate secrets. The URL
+    scheme never selects plaintext transport; all connections below use TLS.
+    """
+    value = value.strip()
+    parsed = urllib.parse.urlsplit(value if '://' in value else '//' + value)
+    if (parsed.scheme not in {'', 'ftp', 'ftps'} or not parsed.hostname
+            or parsed.username or parsed.password or parsed.path not in {'', '/'}
+            or parsed.query or parsed.fragment or any(c.isspace() for c in value)):
+        raise ValueError('FTP_SERVER must contain only the FTP host, optionally ftp:// or ftps://; put the directory in FTP_SERVER_DIR')
+    return parsed.hostname, parsed.port or int(configured_port)
 
 
 def load_manifest(directory: Path, verify: bool = True) -> dict:
@@ -64,10 +86,7 @@ class Host:
         missing = [name for name in SECRET_NAMES if not os.environ.get(name)]
         if missing:
             raise ValueError('Missing Actions secrets: ' + ', '.join(missing))
-        host = os.environ['FTP_SERVER']
-        if '://' in host or '/' in host or '\n' in host:
-            raise ValueError('FTP_SERVER must be a hostname or IP, without scheme/path')
-        port = int(os.environ.get('FTP_PORT', '21'))
+        host, port = endpoint(os.environ['FTP_SERVER'], os.environ.get('FTP_PORT', '21'))
         # Separate TCP reachability from TLS/authentication in the diagnostic log.
         with socket.create_connection((host, port), timeout=20):
             print('FTP endpoint TCP connection: passed')

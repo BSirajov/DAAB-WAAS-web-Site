@@ -8,10 +8,17 @@ from unittest.mock import patch, MagicMock
 
 from asset_versions import stamp_text
 from build import public_path, build, digest, inventory
-from hostinger import Host, load_manifest, sanitized, upload, rollback, snapshot
+from hostinger import Host, endpoint, load_manifest, sanitized, upload, rollback, snapshot
 
 
 class ReleaseGuards(unittest.TestCase):
+    def test_copyable_ftp_url_is_normalized_without_plaintext_fallback(self):
+        self.assertEqual(endpoint('ftp://example.invalid/'), ('example.invalid', 21))
+        self.assertEqual(endpoint('ftps://example.invalid:2121'), ('example.invalid', 2121))
+        self.assertEqual(endpoint('example.invalid'), ('example.invalid', 21))
+        for value in ['ftp://user:pass@example.invalid', 'ftp://example.invalid/public_html', 'http://example.invalid']:
+            with self.assertRaises(ValueError):
+                endpoint(value)
     def test_private_and_traversal_paths_never_deploy(self):
         for name in ['../index.html', '/index.html', 'en/../../secret.php', 'en\\secret.php',
                      'daab-private/registrations.csv', 'mail-registrations-config.php',
