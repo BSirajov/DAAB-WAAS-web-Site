@@ -34,7 +34,7 @@ jobs:
     # This setup-branch push is the explicitly authorized credential diagnostic.
     # There is deliberately no pull_request / pull_request_target trigger here.
     if: ${{ github.event_name != 'pull_request' && (github.ref == 'refs/heads/main' || (github.ref == 'refs/heads/codex/hostinger-cicd' && github.actor == 'BSirajov')) }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -57,7 +57,7 @@ jobs:
     needs: [ci, readiness]
     if: ${{ github.ref == 'refs/heads/main' && vars.DAAB_DEPLOY_ENABLED == 'true' && inputs.operation != 'dry-run' && inputs.operation != 'rollback' }}
     environment: production
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read
@@ -131,7 +131,7 @@ jobs:
     needs: readiness
     if: ${{ github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.operation == 'rollback' }}
     environment: production
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
       contents: read

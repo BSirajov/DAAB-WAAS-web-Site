@@ -4,7 +4,7 @@
 
 ## Credentials and introduction
 
-In repository **Settings → Secrets and variables → Actions → Secrets**, set `FTP_SERVER` (hostname only), `FTP_USERNAME`, `FTP_PASSWORD`, and `FTP_SERVER_DIR` (the existing bilingual web root). Optional repository variable `FTP_PORT` defaults to `21`. Never put credentials in code, command-line arguments, issues or chat. No email-service secrets are needed: notifications use GitHub workflow/deployment status and failure issues. Enable GitHub Actions notifications for this repository if email delivery is wanted.
+In repository **Settings → Secrets and variables → Actions → Secrets**, set `FTP_SERVER` (the FTP server hostname matching its TLS certificate; copyable ftp:// addresses are accepted, but IPs may fail certificate matching), `FTP_USERNAME`, `FTP_PASSWORD`, and `FTP_SERVER_DIR` (the existing bilingual web root). Optional repository variable `FTP_PORT` defaults to `21`. Never put credentials in code, command-line arguments, issues or chat. No email-service secrets are needed: notifications use GitHub workflow/deployment status and failure issues. Enable GitHub Actions notifications for this repository if email delivery is wanted.
 
 The setup branch `codex/hostinger-cicd` runs a read-only FTPS diagnosis on an owner-authored push; PR workflows never receive FTP credentials. After this PR is merged, **Actions → Hostinger release → Run workflow → dry-run** builds/checks an artifact and diagnoses FTPS without writing to Hostinger. Retain the setup dry-run run link in the PR.
 

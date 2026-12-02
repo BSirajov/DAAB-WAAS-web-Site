@@ -54,17 +54,17 @@
   "image_exceptions": {
     "Books/Akif_Alaferdov/001-1_Repressiyaya_Məruz_Qalan_Qirğizistan_Azərbaycanlilari_(üz_qabığı).webp": {
       "max_bytes": 2097152,
-      "reviewer": "User instruction 2026-12-02",
+      "reviewer": "Codex CI setup, 2026-12-02",
       "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
     },
     "Books/Akif_Alaferdov/002-1_Репрессированные_Азербайджанцы_Кыргызыстана_(обложка).webp": {
       "max_bytes": 2097152,
-      "reviewer": "User instruction 2026-12-02",
+      "reviewer": "Codex CI setup, 2026-12-02",
       "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
     },
     "Books/Akif_Alaferdov/003-1_Репрессированные_народы_Кыргызыстана_(обложка).webp": {
       "max_bytes": 2097152,
-      "reviewer": "User instruction 2026-12-02",
+      "reviewer": "Codex CI setup, 2026-12-02",
       "reason": "Reviewed full-resolution published book cover; preserve original published asset without product/image edits."
     }
   },

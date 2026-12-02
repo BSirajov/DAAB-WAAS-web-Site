@@ -12,7 +12,7 @@ permissions:
 jobs:
   secrets:
     name: Secret scan
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -28,7 +28,7 @@ jobs:
 
   validate:
     name: Site checks
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 25
     outputs:
       packaged: ${{ steps.package.outcome == 'success' && steps.runtime_artifact.outcome == 'success' }}
@@ -82,7 +82,7 @@ jobs:
     # Still collect browser evidence when structural checks fail. Deployment
     # continues to require the entire reusable CI workflow to succeed.
     if: ${{ !cancelled() && needs.validate.outputs.packaged == 'true' }}
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
