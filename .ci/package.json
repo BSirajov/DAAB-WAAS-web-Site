@@ -1,0 +1,12 @@
+{
+  "name": "daab-site-ci",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "check": "python check_site.py",
+    "test": "python -m unittest discover -s . -p test_checks.py",
+    "smoke": "node smoke.cjs",
+    "browser:install": "playwright install chromium"
+  },
+  "dependencies": {"html-validate": "10.4.0", "playwright": "1.58.2"}
+}

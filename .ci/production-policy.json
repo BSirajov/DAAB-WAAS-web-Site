@@ -1,0 +1,15 @@
+{
+  "requiredAncestor": "e17ad0706dc2890e6a16f3ce1f0d53476ccc78a4",
+  "reason": "main predates the approved December site, including closed registration; do not deploy until that content history is merged.",
+  "origin": "https://daab-waas.com",
+  "paths": [
+    "en/index.html",
+    "az/index.html",
+    "en/activities.html",
+    "az/activities.html",
+    "en/scientists/list.html",
+    "az/scientists/list.html",
+    "en/forum/2026/index.html",
+    "az/forum/2026/index.html"
+  ]
+}

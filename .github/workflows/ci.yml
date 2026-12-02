@@ -1,0 +1,109 @@
+name: DAAB CI
+
+on:
+  push:
+  pull_request:
+  workflow_call:
+
+# PR code never receives deployment credentials or a write-capable token.
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          GITLEAKS_VERSION: '8.24.3'
+          GITLEAKS_ENABLE_COMMENTS: 'false'
+          GITLEAKS_ENABLE_SUMMARY: 'false'
+          GITLEAKS_ENABLE_UPLOAD_ARTIFACT: 'false'
+
+  validate:
+    name: Site checks
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: .ci/package-lock.json
+      - run: npm ci --prefix .ci --ignore-scripts
+      - name: Test pipeline safeguards
+        run: python -m unittest discover -s .ci -p 'test_*.py' -v
+      - name: Build isolated release (no deployment)
+        id: package
+        run: python .ci/build.py --output release
+      - name: Validate runtime HTML, assets, parity, footer and content
+        run: python .ci/check_site.py --root release/runtime --manifest release/manifest.json
+        env:
+          CI_ARTIFACTS: .ci/reports
+      - name: Lint PHP without executing handlers
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        run: find release/runtime -type f -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Preserve reviewable runtime artifact even when quality gates fail
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            release/runtime.zip
+            release/manifest.json
+          if-no-files-found: error
+          retention-days: 30
+      - name: Publish sanitized CI findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: site-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .ci/reports/
+          if-no-files-found: ignore
+
+  smoke:
+    name: Browser smoke
+    needs: validate
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: .ci/package-lock.json
+      - run: npm ci --prefix .ci --ignore-scripts
+      - run: npx playwright install --with-deps chromium
+        working-directory: .ci
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: runtime-${{ github.run_id }}-${{ github.run_attempt }}
+          path: release
+      - name: Extract public runtime safely
+        run: python .ci/guard.py extract --directory release
+      - name: Browser tests against the packaged site root
+        run: node .ci/smoke.cjs --root release/runtime
+        env:
+          CI_ARTIFACTS: .ci/reports
+      - name: Publish browser findings
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: browser-checks-${{ github.run_id }}-${{ github.run_attempt }}
+          path: .ci/reports/
+          if-no-files-found: ignore
