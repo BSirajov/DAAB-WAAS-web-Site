@@ -171,7 +171,7 @@ html[data-daab-page-id="home"] .home-forum-poster{
   gap: clamp(6px, 3.2cqw, 10px);
   width: auto;
   min-width: 0;
-  max-width: none;
+  max-width: 100%;
   margin: clamp(0.55rem, 5cqw, 1.35rem) 0 0;
   padding: 0;
   background: transparent;
@@ -184,7 +184,7 @@ html[data-daab-page-id="home"] .home-forum-poster{
   display: block;
   width: max-content;
   max-width: 100%;
-  margin: 0 0 clamp(0.15rem, 1.5cqw, 0.35rem);
+  margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
@@ -205,12 +205,20 @@ html[data-daab-page-id="home"] .home-forum-poster{
     0 4px 0 rgba(0, 75, 130, 0.14),
     0 5px 0 rgba(0, 75, 130, 0.12),
     0 6px 8px rgba(0, 40, 80, 0.28);
+}html[data-daab-page-id="home"] .home-forum-agenda-actions{
+  display: grid;
+  grid-template-columns: max-content;
+  justify-items: stretch;
+  gap: clamp(6px, 3.2cqw, 10px);
+  width: max-content;
+  max-width: 100%;
 }html[data-daab-page-id="home"] .home-forum-agenda-link,
 html[data-daab-page-id="home"] .home-forum-learn-more{
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: max-content;
+  width: 100%;
+  min-width: 100%;
   max-width: 100%;
   min-height: clamp(1.75rem, 16cqw, 3rem);
   padding: clamp(0.35rem, 3.5cqw, 0.75rem) clamp(0.7rem, 5cqw, 1.15rem);
@@ -222,9 +230,7 @@ html[data-daab-page-id="home"] .home-forum-learn-more{
   box-sizing: border-box;
   -webkit-tap-highlight-color: transparent;
 }html[data-daab-page-id="home"] .home-forum-learn-more{
-  margin-top: clamp(2px, 1.5cqw, 4px);
-  white-space: normal;
-  text-wrap: balance;
+  margin-top: 0;
 }html[data-daab-page-id="home"] .home-forum-poster img{
   display: block;
   width: 100%;
