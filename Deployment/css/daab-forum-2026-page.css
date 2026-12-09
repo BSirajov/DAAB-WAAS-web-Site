@@ -237,11 +237,11 @@ html[data-daab-page-id="forum-2026"] .forum-register-cta__flourish{
   height: 48px;
   flex: 0 1 168px;
   pointer-events: none;
-  background: url("../images/forum/2026/register-embroidery-left.webp?v=20261201-2301-a6d83b019e13") no-repeat center / contain;
+  background: url("../images/forum/2026/register-embroidery-left.webp") no-repeat center / contain;
 }
 
 html[data-daab-page-id="forum-2026"] .forum-register-cta__flourish--end{
-  background-image: url("../images/forum/2026/register-embroidery-right.webp?v=20261201-2301-a6d83b019e13");
+  background-image: url("../images/forum/2026/register-embroidery-right.webp");
 }
 
 @media (max-width: 520px){
@@ -369,12 +369,40 @@ html[data-daab-page-id="forum-2026"] .forum-theme{
   border-top: 3px solid var(--gold);
 }
 
+html[data-daab-page-id="forum-2026"] .agenda-day-links{
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin: 0 0 14px;
+}
+
+html[data-daab-page-id="forum-2026"] .agenda-day-links a{
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 12px;
+  border: 1px solid rgba(0, 105, 180, 0.22);
+  border-radius: 10px;
+  background: rgba(0, 105, 180, 0.06);
+  color: var(--blue-900);
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+html[data-daab-page-id="forum-2026"] .agenda-day-links a:hover,
+html[data-daab-page-id="forum-2026"] .agenda-day-links a:focus-visible{
+  border-color: rgba(0, 105, 180, 0.45);
+  background: rgba(0, 105, 180, 0.12);
+  outline: none;
+}
+
 html[data-daab-page-id="forum-2026"] .day-title{
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin: 8px 0 12px;
+  scroll-margin-top: calc(var(--daab-nav-height, 86px) + 28px);
 }
 
 html[data-daab-page-id="forum-2026"] .day-badge{

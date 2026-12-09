@@ -113,12 +113,9 @@
       inst.selectAllInput.indeterminate = false;
       return;
     }
-    if (inst.selected === null) {
-      inst.selectAllInput.checked = true;
-      inst.selectAllInput.indeterminate = false;
-      return;
-    }
-    var count = inst.selected.size;
+    var count = inst.optionInputs.filter(function (pair) {
+      return pair.input.checked;
+    }).length;
     inst.selectAllInput.checked = count === total;
     inst.selectAllInput.indeterminate = count > 0 && count < total;
   }

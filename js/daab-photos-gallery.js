@@ -107,7 +107,7 @@
 
   function thumbUrl(folder, file) {
     var stem = file.replace(/\.[^.]+$/, "");
-    return thumbBase + encodeURIComponent(folder) + "/" + encodeURIComponent(stem + ".jpg");
+    return thumbBase + encodeURIComponent(folder) + "/" + encodeURIComponent(stem) + ".jpg";
   }
 
   function thumbDimensions(folder, file) {
