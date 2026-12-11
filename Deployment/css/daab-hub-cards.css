@@ -136,11 +136,85 @@ html[data-daab-page-id="home"] .hero h1{
   margin-bottom: 4px;
 }html[data-daab-page-id="home"] .hero-copy > .page-hero-subtitle{
   margin-top: 0;
-}/* Home: tighten gap between hero and forum poster */
+}/* Home: tighten gap between hero and following content */
 html[data-daab-page-id="home"] .hero-wrap{
   padding-bottom: 4px !important;
 }html[data-daab-page-id="home"] .main{
   padding-top: 28px;
+}html[data-daab-page-id="home"] .home-forum-poster[hidden]{
+  display: none !important;
+}html[data-daab-page-id="home"] .home-forum-statement{
+  position: relative;
+  z-index: 2;
+  max-width: min(54rem, calc(100% - 40px));
+  margin: 12px auto 28px;
+  padding: clamp(28px, 4vw, 40px) clamp(22px, 4vw, 40px) clamp(24px, 3vw, 36px);
+  box-sizing: border-box;
+  background: linear-gradient(180deg, #f4f8fc 0%, #eef4fb 100%);
+  border: 1px solid rgba(11, 61, 110, 0.1);
+  border-left: 4px solid var(--blue-700, #0069b4);
+  border-radius: 2px;
+}html[data-daab-page-id="home"] .home-forum-statement__eyebrow{
+  margin: 0 0 8px;
+  color: var(--blue-700, #0069b4);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.45;
+  text-align: center;
+}html[data-daab-page-id="home"] .home-forum-statement__title{
+  margin: 0 0 1.5rem;
+  color: var(--blue-900, #0b3d6e);
+  font-family: var(--font-serif);
+  font-size: clamp(1.6rem, 3vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}html[data-daab-page-id="home"] .home-forum-statement__body{
+  max-width: 46rem;
+  margin: 0 auto;
+}html[data-daab-page-id="home"] .home-forum-statement__body p{
+  margin: 0 0 1.05rem;
+  color: var(--ink, #1d2c4a);
+  font-size: 1.05rem;
+  line-height: 1.72;
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}html[data-daab-page-id="home"] .home-forum-statement__body > p:first-child{
+  font-size: 1.12rem;
+  font-weight: 600;
+  line-height: 1.68;
+  color: var(--blue-900, #0b3d6e);
+}html[data-daab-page-id="home"] .home-forum-statement__list{
+  margin: 0.25rem 0 1.35rem;
+  padding-left: 1.35rem;
+  color: var(--ink, #1d2c4a);
+  font-size: 1.05rem;
+  line-height: 1.65;
+  list-style: none;
+  text-align: justify;
+  text-justify: inter-word;
+}html[data-daab-page-id="home"] .home-forum-statement__list li{
+  position: relative;
+  margin: 0 0 0.75rem;
+  padding-left: 0.35rem;
+}html[data-daab-page-id="home"] .home-forum-statement__list li::before{
+  content: "";
+  position: absolute;
+  left: -1.1rem;
+  top: 0.62em;
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--blue-700, #0069b4);
+}html[data-daab-page-id="home"] .home-forum-statement__place{
+  margin-top: 1.5rem !important;
+  font-weight: 700;
+  text-align: right !important;
+  font-style: italic;
+  color: var(--blue-900, #0b3d6e);
 }/* Poster left 70%; agenda set stays to the right and scales to fit */
 html[data-daab-page-id="home"] .home-forum-poster{
   position: relative;
